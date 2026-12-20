@@ -1,0 +1,59 @@
+:root {
+  --bg: #07070f;
+  --surface-1: #141428;
+  --surface-2: #1c1c36;
+  --border: #2a2a4a;
+  --text-primary: #f2f3ff;
+  --text-secondary: #9a9cc0;
+  --text-mute: #5e6088;
+  --accent: #00f0ff;
+  --magenta: #ff2e88;
+  --gold: #ffb800;
+  --series-1: #338ced;
+  --good: #2fb36a;
+  --warning: #e0a100;
+  --critical: #e5484d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary); font-family: 'Chakra Petch', system-ui, sans-serif; font-size: 14px; }
+h1, h2, .brand { font-family: Orbitron, sans-serif; letter-spacing: 0.06em; }
+h1 { font-size: 20px; margin: 0 0 16px; }
+h2 { font-size: 13px; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 12px; }
+a { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.nav { background: #0b0b18; border-right: 1px solid var(--border); padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+.nav .brand { color: var(--accent); font-size: 14px; padding: 0 10px 18px; }
+.nav button { all: unset; cursor: pointer; padding: 9px 12px; border-radius: 8px; color: var(--text-secondary); display: flex; justify-content: space-between; }
+.nav button:hover { background: var(--surface-1); color: var(--text-primary); }
+.nav button.active { background: var(--surface-2); color: var(--accent); }
+.badge { background: var(--magenta); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; line-height: 18px; }
+main { padding: 24px 28px; overflow-x: auto; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.charts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.tile .label { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+.tile .value { font-family: Orbitron, sans-serif; font-size: 24px; margin-top: 6px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+tr:hover td { background: #ffffff05; }
+input, select, textarea { background: var(--bg); border: 1px solid var(--border); color: var(--text-primary); border-radius: 8px; padding: 8px 10px; font: inherit; }
+textarea { width: 100%; min-height: 100px; font-family: ui-monospace, monospace; font-size: 12px; }
+.btn { cursor: pointer; border: 1px solid var(--accent); background: transparent; color: var(--accent); border-radius: 8px; padding: 7px 12px; font: inherit; font-weight: 600; }
+.btn.solid { background: var(--accent); color: var(--bg); }
+.btn.danger { border-color: var(--critical); color: var(--critical); }
+.btn.good { border-color: var(--good); color: var(--good); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
+.status-good { color: var(--good); } .status-warning { color: var(--warning); } .status-critical { color: var(--critical); }
+.muted { color: var(--text-secondary); }
+.error { color: var(--critical); margin: 8px 0; }
+.form { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); align-items: end; }
+.form label { display: grid; gap: 4px; color: var(--text-secondary); font-size: 12px; }
+.chart-tip { position: absolute; pointer-events: none; background: #0b0b18; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 12px; white-space: nowrap; }
+.login { max-width: 360px; margin: 15vh auto; display: grid; gap: 12px; }
+
+td:last-child .row { flex-wrap: nowrap; }

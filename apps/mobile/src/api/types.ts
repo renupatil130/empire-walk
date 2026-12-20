@@ -1,0 +1,74 @@
+export interface Me {
+  id: string;
+  username: string;
+  empireName: string;
+  avatarUrl: string | null;
+  bio: string | null;
+  color: string;
+  level: number;
+  levelTitle: string;
+  levelBadge: string;
+  cityId: string | null;
+  role: 'user' | 'admin';
+  groupId: string | null;
+  mapTheme: string;
+  weightKg: number;
+  hasHome: boolean;
+  locationConsentAt: string | null;
+  stats: {
+    xp: number; coins: number; totalDistanceM: number; walkDistanceM: number; runDistanceM: number; totalSteps: number;
+    caloriesKcal: number; activeTimeS: number; cellsOwned: number; areaM2: number; contributionPoints: number; streakDays: number;
+  };
+  privacy: { profilePublic: boolean; showOnNearby: boolean; shareActivityFeed: boolean; homePrivacyRadiusM: number };
+  progress: null | {
+    next: { level: number; title: string; badge: string; color: string; requires: { xp: number; cells: number; distanceKm: number } };
+    xp: number; cells: number; distance: number; overall: number;
+  };
+}
+
+export interface Cell {
+  h3: string;
+  ownerUserId: string | null;
+  ownerGroupId: string | null;
+  ownerName: string | null;
+  username: string | null;
+  groupName: string | null;
+  color: string;
+  groupColor: string | null;
+  visitCount: number;
+  state: 'active' | 'fading';
+  relation: 'mine' | 'group' | 'other';
+  polygon: [number, number][];
+}
+
+export interface Cluster {
+  lat: number; lng: number; total: number; owner_cells: number; color: string; name: string; owner: string; by_group: boolean;
+}
+
+export interface Session {
+  id: string; status: 'active' | 'verified' | 'flagged' | 'rejected'; activityType: 'walk' | 'run';
+  startedAt: string; endedAt: string | null; distanceM: number; steps: number; calories: number; movingTimeS: number;
+  avgSpeedMps: number; newCells: number; revisitedCells: number; foreignCells: number; xpEarned: number; coinsEarned: number;
+  fraudScore: number; flags: string[]; route: { type: 'LineString'; coordinates: [number, number][] } | null;
+}
+
+export interface Group {
+  id: string; name: string; description: string | null; logoUrl: string | null; color: string; leaderId: string;
+  isPublic: boolean; maxMembers: number; xp: number; totalDistanceM: number; cellsOwned: number; areaM2: number; members?: number;
+}
+
+export interface GroupDetail extends Group {
+  isMember: boolean; rank: number; achievements: { key: string; earned_at: string }[];
+  memberList: { userId: string; role: 'leader' | 'member'; username: string; empireName: string; avatarUrl: string | null;
+    color: string; level: number; distanceM: number; cellsClaimed: number; xp: number }[];
+}
+
+export interface Challenge {
+  id: string; title: string; description: string; period: 'daily' | 'weekly' | 'special'; scope: 'user' | 'group';
+  metric: string; target: number; rewardXp: number; rewardCoins: number; progress: number; completedAt: string | null; available: boolean;
+}
+
+export interface Post {
+  id: string; kind: string; body: string; payload: any; created_at: string; user_id: string; username: string;
+  empire_name: string; avatar_url: string | null; color: string; level: number; likes: number; comments: number; liked: boolean;
+}

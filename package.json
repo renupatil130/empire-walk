@@ -1,0 +1,23 @@
+{
+  "name": "empire-walk",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Walk, Run & Conquer — a real-world fitness empire-building game",
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/admin"
+  ],
+  "scripts": {
+    "build:shared": "npm run build -w @empire/shared",
+    "dev:api": "npm run dev -w @empire/api",
+    "dev:admin": "npm run dev -w @empire/admin",
+    "migrate": "npm run migrate -w @empire/api",
+    "seed": "npm run seed -w @empire/api",
+    "test": "npm run test -w @empire/shared && npm run test -w @empire/api",
+    "typecheck": "npm run build:shared && npm run typecheck -w @empire/api && npm run typecheck -w @empire/admin"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
