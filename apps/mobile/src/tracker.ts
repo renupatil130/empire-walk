@@ -290,3 +290,8 @@ export async function setAutoDetect(enabled: boolean) {
 export async function getAutoDetect() {
   return (await AsyncStorage.getItem(AUTO_KEY)) === '1';
 }
+
+/** Upload buffered points right away (used before collecting coins so the server sees where you are). */
+export async function flushNow() {
+  if (state.sessionId) await flush(state.sessionId);
+}

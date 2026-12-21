@@ -57,7 +57,7 @@ export default function Activity() {
 
   return (
     <Screen>
-      <H1>Fitness</H1>
+      <H1>Campaigns</H1>
       <Row gap={8} style={{ flexWrap: 'wrap' }}>
         <Stat label="Walked" value={km(s.walkDistanceM, 1)} icon="walk" />
         <Stat label="Ran" value={km(s.runDistanceM, 1)} icon="flash" color={colors.magenta} />
@@ -71,7 +71,7 @@ export default function Activity() {
 
       <Card>
         <Row style={{ justifyContent: 'space-between' }}>
-          <H2>Trend</H2>
+          <H2>Marches</H2>
           <Row gap={6}>
             {(['daily', 'weekly', 'monthly'] as Range[]).map((r) => <Pill key={r} label={r[0].toUpperCase() + r.slice(1)} active={range === r} onPress={() => setRange(r)} />)}
           </Row>
@@ -105,7 +105,7 @@ export default function Activity() {
         </Row>
       </Card>
 
-      <H2>History</H2>
+      <H2>Chronicle of marches</H2>
       {sessions.length === 0 && <T mute>Your walks and runs will show up here.</T>}
       {sessions.map((x) => (
         <Pressable key={x.id} onPress={() => router.push(`/session/${x.id}`)}>

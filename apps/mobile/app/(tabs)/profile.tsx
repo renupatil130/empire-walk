@@ -4,14 +4,15 @@ import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import { Alert, Pressable, Share, Text, View } from 'react-native';
 import { api, uploadImage } from '../../src/api/client';
-import { area, compact, km } from '../../src/format';
+import { Glow, Crest, Medallion } from '../../src/components/heraldry';
+import { area, compact, duration, km } from '../../src/format';
 import { useAuth } from '../../src/state/auth';
-import { colors, fonts } from '../../src/theme';
-import { Avatar, Button, Card, H1, H2, Progress, Row, Screen, Stat, T } from '../../src/ui';
+import { colors, fonts, glow } from '../../src/theme';
+import { Avatar, Button, Card, H1, Progress, Row, Screen, Stat, T } from '../../src/ui';
 
 interface Level { level: number; title: string; badge: string; color: string; requires: { xp: number; cells: number; distanceKm: number } }
 
-export default function Profile() {
+export default function Ruler() {
   const { me, refreshMe, signOut } = useAuth();
   const [levels, setLevels] = useState<Level[]>([]);
   const [achievements, setAchievements] = useState<any[]>([]);
@@ -23,6 +24,7 @@ export default function Profile() {
   }, [refreshMe]));
 
   if (!me) return null;
+  const earned = achievements.filter((a) => a.earnedAt);
 
   const pickAvatar = async () => {
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
@@ -31,72 +33,72 @@ export default function Profile() {
       await uploadImage('/me/avatar', r.assets[0].uri);
       await refreshMe();
     } catch (e: any) {
-      Alert.alert('Upload failed', e?.message ?? 'Try another image');
+      Alert.alert('Portrait', e?.message ?? 'Try another image');
     }
   };
 
-  const earned = achievements.filter((a) => a.earnedAt);
-
   return (
     <Screen>
-      <View style={{ alignItems: 'center', gap: 10 }}>
-        <Pressable onPress={pickAvatar}>
-          <Avatar uri={me.avatarUrl} name={me.username} color={me.color} size={96} />
-          <View style={{ position: 'absolute', right: 0, bottom: 0, backgroundColor: colors.cyan, borderRadius: 14, padding: 5 }}>
-            <Ionicons name="camera" size={14} color={colors.bg} />
+      <View style={{ alignItems: 'center', gap: 8 }}>
+        <Pressable onPress={() => router.push('/crest')}>
+          <Glow size={120} strength={0.45}><Crest crest={me.crest} fallbackColor={me.color} size={120} /></Glow>
+          <View style={{ position: 'absolute', right: -6, bottom: 4, backgroundColor: colors.gold, borderRadius: 14, padding: 6 }}>
+            <Ionicons name="hammer" size={14} color="#2A1A05" />
           </View>
         </Pressable>
         <H1 style={{ textAlign: 'center' }}>{me.empireName}</H1>
-        <T dim>@{me.username}</T>
-        <Text style={{ fontFamily: fonts.displayBold, color: levels[me.level - 1]?.color ?? colors.cyan, letterSpacing: 2 }}>
-          {me.levelBadge} {me.levelTitle.toUpperCase()}
-        </Text>
+        <Row gap={8}>
+          <Pressable onPress={pickAvatar}><Avatar uri={me.avatarUrl} name={me.username} size={30} /></Pressable>
+          <T dim>{me.title ? `${me.title} · ` : ''}@{me.username}</T>
+        </Row>
+        <Text style={{ fontFamily: fonts.displayBold, color: levels[me.level - 1]?.color ?? colors.gold, letterSpacing: 2 }}>{me.levelBadge} {me.levelTitle.toUpperCase()}</Text>
+        {me.region && <T mute size={12}>{me.region.district} · {me.region.state}</T>}
       </View>
 
-      <Row gap={8} style={{ flexWrap: 'wrap' }}>
-        <Stat label="Territories" value={compact(me.stats.cellsOwned)} icon="grid" color={me.color} />
-        <Stat label="Empire area" value={area(me.stats.areaM2)} icon="expand" color={colors.purple} />
+      <Row gap={8}>
+        <Stat label="Territories" value={compact(me.stats.cellsOwned)} icon="grid" color={me.crest?.primary ?? me.color} />
+        <Stat label="Realm" value={area(me.stats.areaM2)} icon="expand" color={colors.royal} />
+        <Stat label="Glory" value={compact(me.stats.xp)} icon="flash" color={colors.gold} />
       </Row>
-      <Row gap={8} style={{ flexWrap: 'wrap' }}>
-        <Stat label="Distance" value={km(me.stats.totalDistanceM, 1)} icon="footsteps" />
-        <Stat label="Steps" value={compact(me.stats.totalSteps)} icon="walk" color={colors.lime} />
-        <Stat label="Calories*" value={compact(me.stats.caloriesKcal)} icon="flame" color={colors.orange} />
+      <Row gap={8}>
+        <Stat label="Marched" value={km(me.stats.totalDistanceM, 1)} icon="footsteps" color={colors.jade} />
+        <Stat label="Steps" value={compact(me.stats.totalSteps)} icon="walk" color={colors.sapphire} />
+        <Stat label="In the field" value={duration(me.stats.activeTimeS)} icon="time" color={colors.bronze} />
       </Row>
 
-      <Card>
-        <H2>Empire levels</H2>
+      <Card title="Dynasty ranks">
         {levels.map((l) => {
           const reached = me.level >= l.level;
-          const current = me.level + 1 === l.level;
+          const next = me.level + 1 === l.level;
           return (
-            <View key={l.level} style={{ gap: 4, opacity: reached || current ? 1 : 0.45 }}>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <T bold color={reached ? l.color : colors.text}>{l.badge} {l.title}</T>
-                <T mute size={11}>{compact(l.requires.xp)} XP · {compact(l.requires.cells)} cells · {l.requires.distanceKm} km</T>
-              </Row>
-              {current && me.progress ? <Progress value={me.progress.overall} color={l.color} /> : null}
-            </View>
+            <Row key={l.level} gap={12} style={{ opacity: reached || next ? 1 : 0.45 }}>
+              <Medallion progress={reached ? 1 : next ? me.progress?.overall ?? 0 : 0} size={40} color={l.color}>
+                <Text style={{ fontSize: 16 }}>{l.badge}</Text>
+              </Medallion>
+              <View style={{ flex: 1, gap: 3 }}>
+                <T bold color={reached ? l.color : colors.text}>{l.title}</T>
+                <T mute size={11}>{compact(l.requires.xp)} glory · {compact(l.requires.cells)} land · {l.requires.distanceKm} km</T>
+                {next && me.progress ? <Progress value={me.progress.overall} color={l.color} height={6} /> : null}
+              </View>
+            </Row>
           );
         })}
       </Card>
 
-      <Card>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <H2>Badges ({earned.length}/{achievements.length})</H2>
-          <Pressable onPress={() => router.push('/achievements')}><T color={colors.cyan} size={13}>All ›</T></Pressable>
-        </Row>
-        <Row gap={10} style={{ flexWrap: 'wrap' }}>
-          {earned.slice(0, 10).map((a) => <Text key={a.key} style={{ fontSize: 28 }}>{a.badge}</Text>)}
-          {earned.length === 0 && <T mute>Walk to unlock your first badge.</T>}
+      <Card title={`Honours ${earned.length}/${achievements.length}`} onPress={() => router.push('/achievements')}>
+        <Row gap={10} style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
+          {earned.slice(0, 12).map((a) => <Text key={a.key} style={{ fontSize: 28 }}>{a.badge}</Text>)}
+          {earned.length === 0 && <T mute>March to earn your first honour.</T>}
         </Row>
       </Card>
 
-      <Button title="Share my empire" icon="share-social" variant="outline" onPress={() => Share.share({
-        message: `I rule ${me.stats.cellsOwned} territories (${area(me.stats.areaM2)}) as ${me.levelTitle} of ${me.empireName} on Empire Walk. Walk the streets, claim the land!`,
+      <Button title="Forge crest & name" icon="hammer" onPress={() => router.push('/crest')} />
+      <Button title="Proclaim my empire" icon="megaphone" variant="outline" onPress={() => Share.share({
+        message: `I rule ${me.stats.cellsOwned} territories (${area(me.stats.areaM2)}) as ${me.levelTitle} of ${me.empireName} on Empire Walk. March out and claim your land!`,
       })} />
-      <Button title="Empire shop" icon="storefront" variant="outline" color={colors.gold} onPress={() => router.push('/shop')} />
+      <Button title="Royal Treasury" icon="wallet" variant="outline" color={colors.goldLight} onPress={() => router.push('/treasury')} />
       <Button title="Settings & privacy" icon="settings" variant="outline" color={colors.textDim} onPress={() => router.push('/settings')} />
-      <Button title="Sign out" variant="ghost" color={colors.danger} onPress={signOut} />
+      <Button title="Abdicate (sign out)" variant="ghost" color={colors.crimson} onPress={signOut} />
     </Screen>
   );
 }

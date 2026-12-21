@@ -1,6 +1,9 @@
 import '../src/tracker'; // registers background location tasks at startup
-import { ChakraPetch_400Regular, ChakraPetch_500Medium, ChakraPetch_700Bold } from '@expo-google-fonts/chakra-petch';
-import { Orbitron_700Bold, Orbitron_800ExtraBold } from '@expo-google-fonts/orbitron';
+import { Cinzel_600SemiBold, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
+import { CinzelDecorative_700Bold } from '@expo-google-fonts/cinzel-decorative';
+import { Rajdhani_500Medium, Rajdhani_600SemiBold, Rajdhani_700Bold } from '@expo-google-fonts/rajdhani';
+import Mapbox from '@rnmapbox/maps';
+import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -14,6 +17,7 @@ import { colors, fonts } from '../src/theme';
 import { Loading } from '../src/ui';
 
 SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
+Mapbox.setAccessToken((Constants.expoConfig?.extra as any)?.mapboxToken ?? '');
 
 function Gate() {
   const { ready, me } = useAuth();
@@ -42,8 +46,8 @@ function Gate() {
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
-        headerTintColor: colors.text,
-        headerTitleStyle: { fontFamily: fonts.displayBold, fontSize: 15 },
+        headerTitleStyle: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.goldLight },
+        headerTintColor: colors.gold,
         contentStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
       }}
@@ -51,22 +55,26 @@ function Gate() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="session/[id]" options={{ title: 'Activity', presentation: 'modal' }} />
-      <Stack.Screen name="group/[id]" options={{ title: 'Empire Group' }} />
-      <Stack.Screen name="group/create" options={{ title: 'Found a Group', presentation: 'modal' }} />
+      <Stack.Screen name="group/[id]/index" options={{ title: 'Alliance Hall' }} />
+      <Stack.Screen name="group/create" options={{ title: 'Found an Alliance', presentation: 'modal' }} />
       <Stack.Screen name="user/[id]" options={{ title: 'Empire' }} />
       <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
-      <Stack.Screen name="challenges" options={{ title: 'Challenges' }} />
-      <Stack.Screen name="battles" options={{ title: 'Battles' }} />
+      <Stack.Screen name="challenges" options={{ title: 'Royal Decrees' }} />
+      <Stack.Screen name="battles" options={{ title: 'Wars & Battles' }} />
       <Stack.Screen name="achievements" options={{ title: 'Achievements' }} />
       <Stack.Screen name="shop" options={{ title: 'Empire Shop' }} />
       <Stack.Screen name="settings" options={{ title: 'Settings & Privacy' }} />
       <Stack.Screen name="post/[id]" options={{ title: 'Comments' }} />
+      <Stack.Screen name="treasury" options={{ title: 'Royal Treasury' }} />
+      <Stack.Screen name="kyc" options={{ title: 'Verify Identity', presentation: 'modal' }} />
+      <Stack.Screen name="crest" options={{ title: 'Forge Your Crest', presentation: 'modal' }} />
+      <Stack.Screen name="group/[id]/chat" options={{ title: 'War Council' }} />
     </Stack>
   );
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Orbitron_700Bold, Orbitron_800ExtraBold, ChakraPetch_400Regular, ChakraPetch_500Medium, ChakraPetch_700Bold });
+  const [loaded] = useFonts({ CinzelDecorative_700Bold, Cinzel_600SemiBold, Cinzel_700Bold, Rajdhani_500Medium, Rajdhani_600SemiBold, Rajdhani_700Bold });
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <SafeAreaProvider>

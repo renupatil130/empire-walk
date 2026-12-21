@@ -1,31 +1,51 @@
+/**
+ * "Dynasty" design system — obsidian and gilt, like the war table of an old empire.
+ * Gold is reserved for frames, honours and currency; each empire brings its own banner colour.
+ */
 export const colors = {
-  bg: '#07070F',
-  bgElevated: '#0D0D1A',
-  surface: '#141428',
-  surfaceHi: '#1C1C36',
-  border: '#2A2A4A',
-  text: '#F2F3FF',
-  textDim: '#9A9CC0',
-  textMute: '#5E6088',
-  cyan: '#00F0FF',
-  magenta: '#FF2E88',
-  purple: '#9D4EDD',
-  lime: '#39FF14',
-  gold: '#FFB800',
-  orange: '#FF5F1F',
-  danger: '#FF3864',
-  success: '#39FF14',
+  bg: '#07060A',
+  bgElevated: '#0E0B13',
+  surface: '#16111D',
+  surfaceHi: '#211A2B',
+  stone: '#2B2433',
+  border: '#3A2F45',
+  text: '#F4EAD5',          // ivory
+  textDim: '#B9A98A',       // parchment
+  textMute: '#7A6D5C',
+  gold: '#E8C170',
+  goldLight: '#FFE7A8',
+  goldDeep: '#A8792E',
+  goldDark: '#5E4216',
+  silver: '#D9DEE8',
+  silverDeep: '#8D96A8',
+  bronze: '#D08A4E',
+  bronzeDeep: '#7E4A22',
+  crimson: '#C2263F',
+  crimsonDeep: '#6E0F22',
+  royal: '#6C3BAA',
+  jade: '#2FBF86',
+  sapphire: '#3C7DDB',
+  danger: '#E5484D',
+  success: '#2FBF86',
+  // legacy aliases used by older screens
+  cyan: '#E8C170',
+  magenta: '#C2263F',
+  purple: '#6C3BAA',
+  lime: '#2FBF86',
+  orange: '#D08A4E',
 };
 
 export const fonts = {
-  display: 'Orbitron_800ExtraBold',
-  displayBold: 'Orbitron_700Bold',
-  body: 'ChakraPetch_400Regular',
-  bodyMedium: 'ChakraPetch_500Medium',
-  bodyBold: 'ChakraPetch_700Bold',
+  display: 'CinzelDecorative_700Bold',
+  displayBold: 'Cinzel_700Bold',
+  heading: 'Cinzel_600SemiBold',
+  body: 'Rajdhani_500Medium',
+  bodyMedium: 'Rajdhani_600SemiBold',
+  bodyBold: 'Rajdhani_700Bold',
+  number: 'Rajdhani_700Bold',
 };
 
-export const radius = { sm: 8, md: 14, lg: 22, pill: 999 };
+export const radius = { sm: 6, md: 10, lg: 14, pill: 999 };
 export const space = (n: number) => n * 4;
 
 export const glow = (color: string, strength = 0.6) => ({
@@ -36,23 +56,20 @@ export const glow = (color: string, strength = 0.6) => ({
   elevation: 8,
 });
 
-/** Map themes unlocked in the shop (Google Maps style JSON; Apple Maps uses dark mode). */
-const base = (land: string, road: string, water: string, label: string) => [
-  { elementType: 'geometry', stylers: [{ color: land }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: label }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: land }] },
-  { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#0E1A14' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: road }] },
-  { featureType: 'road', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
-  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: water }] },
+export const goldGradient = [colors.goldLight, colors.gold, colors.goldDeep] as const;
+export const panelGradient = ['#1E1727', '#130F1A', '#0D0A12'] as const;
+
+/** Empire banner colours players can choose (rich, heraldic tinctures). */
+export const TINCTURES = [
+  '#B3122E', '#1E4FA8', '#1D7A4C', '#5B2A86', '#C96A12', '#0E7C86',
+  '#8C1C5A', '#2F3B4C', '#A88A1E', '#6B2E1F', '#3E6B1F', '#1C1C1C',
 ];
 
-export const mapThemes: Record<string, object[]> = {
-  neon_night: base('#0A0A16', '#1E1E3C', '#050510', '#6A6C9A'),
-  synthwave: base('#140A24', '#3A1650', '#0A0518', '#B07CD8'),
-  emerald_realm: base('#06140E', '#123828', '#03100C', '#5FB08A'),
-  molten_core: base('#120808', '#3A1408', '#080303', '#D07A50'),
-  imperial_gold: base('#100D06', '#3A2E10', '#080602', '#D8B46A'),
+/** Mapbox styles per unlockable map theme (all satellite-based). */
+export const mapThemes: Record<string, { style: string; tint: string; tintOpacity: number }> = {
+  neon_night: { style: 'mapbox://styles/mapbox/satellite-streets-v12', tint: '#07060A', tintOpacity: 0.25 },
+  synthwave: { style: 'mapbox://styles/mapbox/satellite-streets-v12', tint: '#2A0B3D', tintOpacity: 0.35 },
+  emerald_realm: { style: 'mapbox://styles/mapbox/satellite-v9', tint: '#03251A', tintOpacity: 0.3 },
+  molten_core: { style: 'mapbox://styles/mapbox/satellite-v9', tint: '#3A0E05', tintOpacity: 0.35 },
+  imperial_gold: { style: 'mapbox://styles/mapbox/satellite-streets-v12', tint: '#3A2A08', tintOpacity: 0.3 },
 };

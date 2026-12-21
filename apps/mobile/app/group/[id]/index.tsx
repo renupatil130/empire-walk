@@ -1,14 +1,14 @@
-import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
-import { api, uploadImage } from '../../src/api/client';
-import type { GroupDetail } from '../../src/api/types';
-import { ago, area, compact, km } from '../../src/format';
-import { onRealtime, reconnectRealtime } from '../../src/realtime';
-import { useAuth } from '../../src/state/auth';
-import { colors } from '../../src/theme';
-import { Avatar, Button, Card, H1, H2, Input, Loading, Row, Screen, Stat, T } from '../../src/ui';
+import { api } from '../../../src/api/client';
+import type { GroupDetail } from '../../../src/api/types';
+import { ago, area, compact, km } from '../../../src/format';
+import { onRealtime, reconnectRealtime } from '../../../src/realtime';
+import { useAuth } from '../../../src/state/auth';
+import { colors } from '../../../src/theme';
+import { Avatar, Button, Card, H1, H2, Input, Loading, Row, Screen, Stat, T } from '../../../src/ui';
+import { Crest } from '../../../src/components/heraldry';
 
 export default function GroupScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -39,11 +39,8 @@ export default function GroupScreen() {
   return (
     <Screen>
       <View style={{ alignItems: 'center', gap: 8 }}>
-        <Pressable disabled={!isLeader} onPress={async () => {
-          const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
-          if (!r.canceled) act(() => uploadImage(`/groups/${id}/logo`, r.assets[0].uri))();
-        }}>
-          <Avatar uri={g.logoUrl} name={g.name} color={g.color} size={88} />
+        <Pressable disabled={!isLeader} onPress={() => router.push(`/crest?groupId=${id}`)}>
+          <Crest crest={g.crest} fallbackColor={g.color} size={110} />
         </Pressable>
         <H1 style={{ textAlign: 'center' }}>{g.name}</H1>
         {g.description ? <T dim style={{ textAlign: 'center' }}>{g.description}</T> : null}
@@ -57,8 +54,10 @@ export default function GroupScreen() {
       </Row>
 
       {!g.isMember && !me?.groupId && (
-        <Button title="Join this empire" icon="enter" color={g.color} onPress={act(() => api(`/groups/${id}/join`, { body: {} }), async () => { await refreshMe(); reconnectRealtime(); })} />
+        <Button title="Swear allegiance" icon="enter" color={g.color} onPress={act(() => api(`/groups/${id}/join`, { body: {} }), async () => { await refreshMe(); reconnectRealtime(); })} />
       )}
+
+      {g.isMember && <Button title="Enter War Council" icon="chatbubbles" onPress={() => router.push(`/group/${id}/chat`)} />}
 
       {g.isMember && (
         <Card>
@@ -92,7 +91,7 @@ export default function GroupScreen() {
         })}
       </Card>
 
-      {isLeader && <Button title="Declare a battle" icon="flash" color={colors.magenta} variant="outline" onPress={() => router.push('/battles')} />}
+      {isLeader && <Button title="Declare war" icon="flash" color={colors.magenta} variant="outline" onPress={() => router.push('/battles')} />}
 
       <Card>
         <H2>Activity</H2>

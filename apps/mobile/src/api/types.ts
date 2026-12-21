@@ -1,3 +1,5 @@
+import type { Crest } from '@empire/shared';
+
 export interface Me {
   id: string;
   username: string;
@@ -15,8 +17,11 @@ export interface Me {
   weightKg: number;
   hasHome: boolean;
   locationConsentAt: string | null;
+  crest: Crest;
+  title: string | null;
+  region: { districtId: string; district: string; stateId: string; state: string } | null;
   stats: {
-    xp: number; coins: number; totalDistanceM: number; walkDistanceM: number; runDistanceM: number; totalSteps: number;
+    xp: number; gold: number; silver: number; bronze: number; totalDistanceM: number; walkDistanceM: number; runDistanceM: number; totalSteps: number;
     caloriesKcal: number; activeTimeS: number; cellsOwned: number; areaM2: number; contributionPoints: number; streakDays: number;
   };
   privacy: { profilePublic: boolean; showOnNearby: boolean; shareActivityFeed: boolean; homePrivacyRadiusM: number };
@@ -53,6 +58,7 @@ export interface Session {
 }
 
 export interface Group {
+  crest?: Crest; districtId?: string | null; district?: string | null;
   id: string; name: string; description: string | null; logoUrl: string | null; color: string; leaderId: string;
   isPublic: boolean; maxMembers: number; xp: number; totalDistanceM: number; cellsOwned: number; areaM2: number; members?: number;
 }
@@ -71,4 +77,24 @@ export interface Challenge {
 export interface Post {
   id: string; kind: string; body: string; payload: any; created_at: string; user_id: string; username: string;
   empire_name: string; avatar_url: string | null; color: string; level: number; likes: number; comments: number; liked: boolean;
+}
+
+export interface Wallet {
+  gold: number; silver: number; bronze: number; pending: { gold?: number; silver?: number };
+  cashValuePaise: number;
+  rates: { goldValuePaise: number; silverValuePaise: number; minCashoutPaise: number; maxCashoutPerMonthPaise: number; withholdingPercent: number };
+  schedule: { goldLive: boolean; goldEndsAt: string | null; nextGoldAt: string; silverEndsAt: string };
+  ads: { perAd: number; maxPerDay: number; watchedToday: number };
+  ledger: { kind: 'gold' | 'silver' | 'bronze'; amount: number; balance: number; reason: string; created_at: string }[];
+}
+
+export interface CoinDrop {
+  dropId: string; spotId: string; name: string; category: string | null; kind: 'gold' | 'silver'; amount: number;
+  lat: number; lng: number; radiusM: number; distanceM: number; remaining: number; endsAt: string; collected: boolean;
+}
+
+export interface Offer {
+  id: string; kind: 'shop_offer' | 'gift_coupon'; title: string; description: string | null; coin_kind: 'gold' | 'silver' | 'bronze';
+  coin_cost: number; discount_pct: number | null; value_paise: number | null; partner: string | null; category: string | null;
+  address: string | null; distance_m: number | null; available: number | null; redeemed_by_me: number; per_user_limit: number; ends_at: string | null;
 }

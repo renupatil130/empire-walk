@@ -1,13 +1,13 @@
 :root {
-  --bg: #07070f;
-  --surface-1: #141428;
-  --surface-2: #1c1c36;
-  --border: #2a2a4a;
+  --bg: #07060a;
+  --surface-1: #16111d;
+  --surface-2: #211a2b;
+  --border: #3a2f45;
   --text-primary: #f2f3ff;
   --text-secondary: #9a9cc0;
   --text-mute: #5e6088;
-  --accent: #00f0ff;
-  --magenta: #ff2e88;
+  --accent: #e8c170;
+  --magenta: #c2263f;
   --gold: #ffb800;
   --series-1: #338ced;
   --good: #2fb36a;
@@ -16,8 +16,8 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text-primary); font-family: 'Chakra Petch', system-ui, sans-serif; font-size: 14px; }
-h1, h2, .brand { font-family: Orbitron, sans-serif; letter-spacing: 0.06em; }
+body { margin: 0; background: var(--bg); color: #f4ead5; font-family: 'Rajdhani', system-ui, sans-serif; font-size: 15px; }
+h1, h2, .brand { font-family: Cinzel, serif; letter-spacing: 0.06em; }
 h1 { font-size: 20px; margin: 0 0 16px; }
 h2 { font-size: 13px; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 12px; }
 a { color: var(--accent); }
@@ -33,7 +33,7 @@ main { padding: 24px 28px; overflow-x: auto; }
 .charts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
 .tile .label { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
-.tile .value { font-family: Orbitron, sans-serif; font-size: 24px; margin-top: 6px; }
+.tile .value { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 24px; margin-top: 6px; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
 th { color: var(--text-secondary); font-weight: 600; font-size: 12px; text-transform: uppercase; }

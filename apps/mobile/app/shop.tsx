@@ -19,15 +19,15 @@ export default function Shop() {
   return (
     <Screen>
       <Card accent={colors.gold}>
-        <T>Empire coins: <T bold color={colors.gold}>◈ {compact(me.stats.coins)}</T></T>
-        <T dim size={12}>Earn coins by walking, claiming land, completing challenges and keeping your territory active.</T>
+        <T>Bronze: <T bold color={colors.bronze}>{compact(me.stats.bronze)}</T></T>
+        <T dim size={12}>Earn bronze from daily ads, marches, decrees and keeping your territory active.</T>
       </Card>
       {kinds.map((k) => (
         <View key={k} style={{ gap: 10 }}>
           <H2>{KIND_LABEL[k] ?? k}</H2>
           {items.filter((i) => i.kind === k).map((i) => {
             const equipped = k === 'map_theme' && me.mapTheme === i.key;
-            const swatch = (mapThemes[i.key]?.[0] as any)?.stylers?.[0]?.color;
+            const swatch = mapThemes[i.key]?.tint;
             return (
               <Card key={i.key}>
                 <Row style={{ justifyContent: 'space-between' }}>
@@ -38,13 +38,13 @@ export default function Shop() {
                       <T dim size={12}>{i.description}{i.min_level > 1 ? ` · Level ${i.min_level}+` : ''}</T>
                     </View>
                   </Row>
-                  {i.owned || i.price_coins === 0 ? (
+                  {i.owned || i.price_bronze === 0 ? (
                     k === 'map_theme' ? (
                       <Button title={equipped ? 'Equipped' : 'Use'} variant={equipped ? 'ghost' : 'outline'} style={{ paddingVertical: 8 }}
                         onPress={async () => { await api('/me', { method: 'PATCH', body: { mapTheme: i.key } }); refreshMe(); }} />
                     ) : <T color={colors.lime}>Owned</T>
                   ) : (
-                    <Button title={`◈ ${i.price_coins}`} color={colors.gold} style={{ paddingVertical: 8 }} onPress={async () => {
+                    <Button title={`${i.price_bronze} bronze`} color={colors.bronze} size="sm" onPress={async () => {
                       try {
                         await api(`/shop/${i.key}/buy`, { body: {} });
                         await refreshMe();

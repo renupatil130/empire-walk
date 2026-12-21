@@ -1,6 +1,6 @@
 # Empire Walk — Walk, Run & Conquer
 
-A real-world fitness empire-building game. Every verified step claims hexagonal territory on a live city map. Other players walking through your land keep it yours and pay you tribute. Groups build shared empires and battle for their city.
+A real-world empire-building strategy game, social community and fitness app. Every verified step claims hexagonal territory on a 3D satellite map of your city. Other players walking through your land keep it yours and pay you tribute. Alliances plan conquests in their war council, collect gold and silver treasure across the city, and compete in 5 km, district, state and national rankings.
 
 ```
 apps/
@@ -21,6 +21,8 @@ npm install
 npm run build:shared
 npm run migrate
 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a-strong-password' npm run seed -- --demo   # --demo adds 4 players around Pune
+npm run import:regions -w @empire/api -- --bundled     # India's 37 states/UTs and 792 districts (data/india-regions.geojson.gz)
+npm run import:spots -w @empire/api -- --district in-27-pune   # optional: auto coin spots at public places from OpenStreetMap
 npm run dev:api                      # http://localhost:4000
 
 # 2. Admin dashboard
@@ -43,10 +45,13 @@ Tests: `npm test` runs the shared rule tests and an end-to-end API suite against
 | `JWT_SECRET` (long random string) | `apps/api/.env` |
 | Google sign-in client IDs | `GOOGLE_CLIENT_IDS` (API) and `EXPO_PUBLIC_GOOGLE_WEB_ID/_IOS_ID/_ANDROID_ID` (app) |
 | SMS for phone OTP | `SMS_PROVIDER=twilio` + Twilio creds. `console` (dev only) logs codes and is blocked in production |
-| Google Maps Android key | `GOOGLE_MAPS_ANDROID_KEY` when building the app (iOS uses Apple Maps) |
+| Mapbox (3D satellite map) | `EXPO_PUBLIC_MAPBOX_TOKEN` (public `pk.` token) in the app; `RNMAPBOX_MAPS_DOWNLOAD_TOKEN` (secret, DOWNLOADS:READ) at build time |
+| AdMob (Bronze coins) | `ADMOB_ANDROID_APP_ID`, `ADMOB_IOS_APP_ID`, `EXPO_PUBLIC_ADMOB_REWARDED_ANDROID/_IOS`. Turn on **server-side verification** for the rewarded unit with callback `https://<api>/ads/admob/ssv`. Defaults are Google's test IDs. `ADS_DEV_MODE=true` (non-production) adds a fake "ad watched" endpoint for local testing |
+| UPI payouts | `RAZORPAYX_KEY_ID`, `RAZORPAYX_KEY_SECRET`, `RAZORPAYX_ACCOUNT_NUMBER`, `RAZORPAYX_WEBHOOK_SECRET` (webhook URL `https://<api>/payouts/razorpay/webhook`). Without them, admins pay manually and record the UTR |
+| KYC encryption | `KYC_ENCRYPTION_KEY`: 32 random bytes (hex or base64). Required in production; PANs are AES-256-GCM encrypted |
 | Push notifications | EAS project ID in `app.config.ts` → `extra.eas.projectId` |
 | Image storage | Uploads go to local disk (`UPLOAD_DIR`). Swap `apps/api/src/uploads.ts` for S3/GCS in production |
-| Cities | Seeded as bounding boxes for 8 cities. Replace with real boundary polygons for accurate city rankings |
+| Cities | Seeded as bounding boxes for 8 cities (city boards). District/state/national boards use the real India boundaries above |
 
 ## How the game works
 
@@ -66,6 +71,51 @@ Fitness stats (distance, steps, calories, time) and territory are tracked separa
 **Progression:** Village Founder → Territory Explorer → Kingdom Builder → Empire Ruler → Legendary Emperor. Each level needs XP, territory *and* distance milestones. There are 15 achievements, daily/weekly/special challenges, empire coins, a shop (map themes, frames, titles) and daily upkeep coins for active territory.
 
 **Groups & battles:** one group per player. Members' claims count toward the shared empire, with per-member contribution shares, an activity history and live updates. Leaders can declare 1–14-day group-vs-group battles (territory or distance). Admins can schedule city-wide conquest competitions. Results settle automatically.
+
+## Treasure: Gold, Silver and Bronze coins
+
+| Coin | How it's earned | What it buys |
+|---|---|---|
+| **Gold** | At coin spots **every Sunday** (00:00–24:00 IST), 5 per spot by default | UPI cash-out, gift coupons, partner offers |
+| **Silver** | At coin spots **every two days**, 10 per spot by default | UPI cash-out, gift coupons, partner offers |
+| **Bronze** | Watching a rewarded ad (up to 5 a day), plus marches, decrees and land upkeep | In-app only: map themes, frames, titles, partner discounts of **≤ 25 %** |
+
+- **Coin spots** are placed by admins, generated from OpenStreetMap public places (parks, monuments, squares, viewpoints, fountains; private and military places skipped), created from landmarks, or sponsored by partner shops. Each drop has a player limit.
+- **Collecting** needs you to be inside the spot's radius *during a march*. The server checks your own recently uploaded GPS points (mock location, teleports, vehicle speed) rather than a coordinate the phone claims. Collected coins stay **pending until that march is verified**, and are voided if it's rejected.
+- **Bronze** is credited only by Google's signed server-side verification callback, never by the app.
+- Every coin movement is written to an append-only **ledger**. Balances can't go negative.
+- **Redemption:**
+  - **Cash** requires one-time KYC (name, PAN, UPI ID; one per account) and a minimum account age. It also has minimum and monthly caps. Coins are held until an admin approves, then paid via RazorpayX or manually. Rejected or failed payouts refund the coins.
+  - **Partner offers** issue `EW-XXXX-XXXX` codes, which shops can verify.
+  - **Gift coupons** come from code pools uploaded by admins.
+- All rates and limits are editable in Admin → Territory rules: coin values, drop sizes, ad caps, cash-out minimum/maximum, account age, withholding %.
+
+### Before launching real-money rewards (please read)
+- **Google AdMob policy:** rewarded-ad rewards may not be cash, crypto or gift cards. Vouchers for physical items are capped at 25 % of the item's value and must be usable only in your app. That is why Bronze is kept separate and is enforced by a database constraint and API checks. Don't change this.
+- **India's Promotion and Regulation of Online Gaming Act, 2025** (Rules in force since 1 May 2026) bans online money games. Players here never pay to play, which is the key difference, but get a lawyer to confirm the classification (and any registration with the Online Gaming Authority) before enabling cash-outs.
+- **Tax:** have a CA confirm TDS/withholding on cash rewards and set `withholdingPercent` accordingly. You'll also need PAN records for reporting, which is why KYC collects them.
+- **Fraud economics:** real money makes GPS spoofing worth more. Keep cash-out caps modest, review the risk columns before approving, and watch Admin → Suspicious GPS.
+
+## Alliances, war council & rankings
+- **Alliances** (groups) have crests, a home district and a rank. Members' claims build one shared empire.
+- **War council chat:**
+  - Real-time, members only. Players can drop *rally points* at public places, with walking directions.
+  - Conquests, joins and wars are announced automatically.
+  - Messages can be reported, removed by their author or the leader, and moderated in the admin.
+- **Recruiting:** nearby rulers (coarse ~4 km area, never exact positions) can be invited from the War Map. Alliances are discoverable by district.
+- **Hall of Fame:** weekly and monthly boards, all computed from verified walks only.
+  - **5 KM:** fastest continuous 5 km inside a walk or run, ranked by district, state or India.
+  - **District / State / National:** territory or distance rankings. District and state boards can also rank the regions themselves (district vs district, state vs state).
+
+## Design
+The app uses a "Dynasty" design system:
+- obsidian panels with chamfered gilt frames and ribbon banners
+- Cinzel and Rajdhani type
+- heraldic crests that each ruler and alliance forges (4 shields × 6 divisions × 10 emblems × 12 tinctures × gold/silver)
+- minted coin icons and a resource HUD
+- a custom tab bar with the War Map as a raised medallion
+
+The War Map is Mapbox satellite-streets in 3D: globe projection, terrain, a dusk grade, territory as glowing raised walls (yours tallest, edged in gold), your capital marked by your crest, bobbing gold and silver coins, and a live march path. All art is drawn in code (SVG). Commissioned illustration (castles, banners, character portraits) would lift it further.
 
 ## Anti-cheat
 
@@ -100,7 +150,12 @@ Game: `/battles`, `/challenges`, `/leaderboards/:board?period=&cityId=`, `/shop`
 Social: `/users/:id`, `/users/:id/follow`, `/feed`, `/posts`, `/posts/:id/like|comments`, `/notifications`, `/reports`
 Admin: `/admin/overview | analytics | cities/stats | users | groups | sessions/suspicious | sessions/:id/review | suspects | reports | challenges | battles | rules | restricted-zones | landmarks | audit`
 
-Realtime (socket.io, JWT in `auth.token`): `territory:claimed`, `territory:contribution`, `group:activity`, `notification`.
+Treasury: `GET /me/wallet`, `GET /coins/nearby`, `POST /coins/claim`, `POST /ads/bronze/start`, `GET /ads/admob/ssv` (Google callback), `GET/PUT /me/kyc`, `POST /redemptions/cash`, `GET /offers`, `POST /offers/:id/redeem`, `GET /redemptions`, `POST /payouts/razorpay/webhook`
+Alliance chat: `GET/POST /groups/:id/messages`, `DELETE /groups/:id/messages/:mid`, `POST /groups/:id/messages/read`, `GET /me/chat-unread`
+Rankings: `GET /rankings?board=5k|district|state|national&period=week|month&metric=territory|distance&view=players|regions&scope=…`, `GET /regions`, `GET /regions/locate`
+Admin (economy): `/admin/economy | coin-spots | kyc | redemptions/:id/approve|mark_paid|reject | coupons/verify | partners | offers | chat/reported`
+
+Realtime (socket.io, JWT in `auth.token`): `territory:claimed`, `territory:contribution`, `group:activity`, `notification`, `chat:message`, `chat:deleted`.
 
 ## Production notes
 

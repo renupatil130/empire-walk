@@ -4,7 +4,10 @@ import type { ExpoConfig } from 'expo/config';
  * Environment (put in apps/mobile/.env or your EAS secrets):
  *  EXPO_PUBLIC_API_URL            e.g. https://api.empirewalk.app   (dev: http://<your-LAN-IP>:4000)
  *  EXPO_PUBLIC_GOOGLE_WEB_ID / _IOS_ID / _ANDROID_ID   OAuth client IDs for Google sign-in
- *  GOOGLE_MAPS_ANDROID_KEY        Google Maps SDK key for Android
+ *  EXPO_PUBLIC_MAPBOX_TOKEN       Mapbox public access token (pk.…) for the satellite map
+ *  RNMAPBOX_MAPS_DOWNLOAD_TOKEN   Mapbox secret token with DOWNLOADS:READ (build time only, never shipped)
+ *  ADMOB_ANDROID_APP_ID / ADMOB_IOS_APP_ID           AdMob app IDs (defaults are Google's test IDs)
+ *  EXPO_PUBLIC_ADMOB_REWARDED_ANDROID / _IOS          Rewarded ad unit IDs (defaults are test units)
  */
 const config: ExpoConfig = {
   name: 'Empire Walk',
@@ -13,7 +16,7 @@ const config: ExpoConfig = {
   version: '0.1.0',
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
-  backgroundColor: '#07070F',
+  backgroundColor: '#07060A',
   ios: {
     bundleIdentifier: 'app.empirewalk',
     supportsTablet: false,
@@ -31,7 +34,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'app.empirewalk',
-    adaptiveIcon: { backgroundColor: '#07070F' },
+    adaptiveIcon: { backgroundColor: '#07060A' },
     permissions: [
       'ACCESS_FINE_LOCATION',
       'ACCESS_COARSE_LOCATION',
@@ -44,7 +47,6 @@ const config: ExpoConfig = {
       'android.permission.health.READ_DISTANCE',
       'android.permission.health.READ_EXERCISE',
     ],
-    config: { googleMaps: { apiKey: process.env.GOOGLE_MAPS_ANDROID_KEY ?? '' } },
   },
   plugins: [
     'expo-router',
@@ -57,15 +59,25 @@ const config: ExpoConfig = {
         isAndroidForegroundServiceEnabled: true,
       },
     ],
-    ['expo-notifications', { color: '#00F0FF' }],
+    ['expo-notifications', { color: '#E8C170' }],
     ['expo-image-picker', { photosPermission: 'Choose a profile picture or group logo.' }],
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
     'expo-health-connect',
     ['react-native-health', { isClinicalDataEnabled: false }],
+    '@rnmapbox/maps',
+    [
+      'react-native-google-mobile-ads',
+      {
+        androidAppId: process.env.ADMOB_ANDROID_APP_ID ?? 'ca-app-pub-3940256099942544~3347511713',
+        iosAppId: process.env.ADMOB_IOS_APP_ID ?? 'ca-app-pub-3940256099942544~1458002511',
+        userTrackingUsageDescription: 'Lets us show you more relevant ads when you choose to watch one for Bronze coins.',
+      },
+    ],
   ],
   experiments: { typedRoutes: true },
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000',
+    mapboxToken: process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '',
   },
 };
 

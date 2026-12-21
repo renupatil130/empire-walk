@@ -1,11 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Platform, Text, View } from 'react-native';
-import MapView, { Polyline, PROVIDER_DEFAULT, PROVIDER_GOOGLE } from 'react-native-maps';
+import Mapbox from '@rnmapbox/maps';
+import { Alert, Text, View } from 'react-native';
 import { api } from '../../src/api/client';
 import type { Session } from '../../src/api/types';
 import { compact, duration, km, pace } from '../../src/format';
-import { colors, fonts, mapThemes } from '../../src/theme';
+import { colors, fonts } from '../../src/theme';
 import { Button, Card, H2, Loading, Row, Screen, Stat, T } from '../../src/ui';
 
 const FLAG_TEXT: Record<string, string> = {
@@ -22,13 +22,10 @@ export default function SessionSummary() {
   useEffect(() => { api<Session>(`/sessions/${id}`).then(setS).catch(() => {}); }, [id]);
   if (!s) return <Screen><Loading /></Screen>;
 
-  const coords = s.route?.coordinates.map(([lng, lat]) => ({ latitude: lat, longitude: lng })) ?? [];
-  const lats = coords.map((c) => c.latitude);
-  const lngs = coords.map((c) => c.longitude);
-  const region = coords.length ? {
-    latitude: (Math.min(...lats) + Math.max(...lats)) / 2, longitude: (Math.min(...lngs) + Math.max(...lngs)) / 2,
-    latitudeDelta: Math.max(0.005, (Math.max(...lats) - Math.min(...lats)) * 1.5), longitudeDelta: Math.max(0.005, (Math.max(...lngs) - Math.min(...lngs)) * 1.5),
-  } : undefined;
+  const coords = s.route?.coordinates ?? [];
+  const lngs = coords.map((c) => c[0]);
+  const lats = coords.map((c) => c[1]);
+  const bounds = coords.length ? { ne: [Math.max(...lngs), Math.max(...lats)], sw: [Math.min(...lngs), Math.min(...lats)], paddingTop: 30, paddingBottom: 30, paddingLeft: 30, paddingRight: 30 } : undefined;
   const verified = s.status === 'verified';
 
   return (
@@ -37,15 +34,19 @@ export default function SessionSummary() {
         <Text style={{ fontFamily: fonts.display, fontSize: 40, color: verified ? colors.lime : s.status === 'flagged' ? colors.gold : colors.danger }}>
           {verified ? `+${s.newCells}` : s.status === 'flagged' ? 'IN REVIEW' : 'NOT COUNTED'}
         </Text>
-        <T dim>{verified ? 'territories claimed' : s.status === 'flagged' ? 'Fitness saved · territory pending review' : 'This activity could not be verified'}</T>
+        <T dim>{verified ? 'territories conquered' : s.status === 'flagged' ? 'Fitness saved · territory pending review' : 'This activity could not be verified'}</T>
       </View>
 
-      {region && (
-        <View style={{ height: 220, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: colors.border }}>
-          <MapView style={{ flex: 1 }} initialRegion={region} provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : PROVIDER_DEFAULT}
-            customMapStyle={mapThemes.neon_night as any} userInterfaceStyle="dark" scrollEnabled={false} zoomEnabled={false}>
-            <Polyline coordinates={coords} strokeColor={colors.magenta} strokeWidth={4} />
-          </MapView>
+      {bounds && s.route && (
+        <View style={{ height: 230, borderRadius: 4, overflow: 'hidden', borderWidth: 1, borderColor: colors.goldDeep }}>
+          <Mapbox.MapView style={{ flex: 1 }} styleURL="mapbox://styles/mapbox/satellite-streets-v12" scrollEnabled={false} zoomEnabled={false} pitchEnabled={false}
+            rotateEnabled={false} scaleBarEnabled={false} logoPosition={{ bottom: 6, left: 6 }} attributionPosition={{ bottom: 6, right: 6 }}>
+            <Mapbox.Camera bounds={bounds} pitch={40} animationDuration={0} />
+            <Mapbox.ShapeSource id="route" shape={{ type: 'Feature', properties: {}, geometry: s.route }}>
+              <Mapbox.LineLayer id="route-glow" style={{ lineColor: colors.crimson, lineWidth: 10, lineBlur: 6, lineOpacity: 0.6 }} />
+              <Mapbox.LineLayer id="route-line" style={{ lineColor: colors.goldLight, lineWidth: 3, lineCap: 'round', lineJoin: 'round' }} />
+            </Mapbox.ShapeSource>
+          </Mapbox.MapView>
         </View>
       )}
 
@@ -62,7 +63,7 @@ export default function SessionSummary() {
 
       {verified && (
         <Card>
-          <H2>Empire report</H2>
+          <H2>Report from the field</H2>
           <T>🏴 {s.newCells} new territories claimed</T>
           <T>🛡️ {s.revisitedCells} of your territories reinforced</T>
           <T>🧭 {s.foreignCells} rival territories explored (their owners earned tribute)</T>
