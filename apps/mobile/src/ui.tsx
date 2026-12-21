@@ -90,9 +90,9 @@ export function Stat({ label, value, color = colors.cyan, icon }: { label: strin
     <View style={{ flex: 1, minWidth: 96, backgroundColor: colors.bgElevated, borderRadius: radius.md, padding: 12, borderWidth: 1, borderColor: color + '33', gap: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {icon ? <Ionicons name={icon} size={14} color={color} /> : null}
-        <T mute size={11} style={{ textTransform: 'uppercase', letterSpacing: 1 }}>{label}</T>
+        <T mute size={11} numberOfLines={1} style={{ flexShrink: 1, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</T>
       </View>
-      <Text style={{ fontFamily: fonts.displayBold, color: colors.text, fontSize: 18 }}>{value}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: fonts.displayBold, color: colors.text, fontSize: value.length > 6 ? 15 : 18 }}>{value}</Text>
     </View>
   );
 }

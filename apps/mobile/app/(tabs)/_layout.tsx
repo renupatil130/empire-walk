@@ -36,7 +36,7 @@ export default function TabsLayout() {
               <Ionicons name={tracker.status === 'tracking' ? 'radio' : 'map'} size={26} color={colors.bg} />
             </View>
           ),
-          tabBarLabel: 'Empire Map',
+          tabBarLabel: 'Empire',
         }}
       />
       <Tabs.Screen name="groups" options={{ title: 'Groups', tabBarIcon: icon('people-outline', 'people') }} />

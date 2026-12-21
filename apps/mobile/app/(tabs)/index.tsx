@@ -70,7 +70,7 @@ export default function Home() {
         <Card accent={me.color}>
           <H2 style={{ color: me.color }}>Your Empire</H2>
           <Row gap={8} style={{ flexWrap: 'wrap' }}>
-            <Stat label="Territories" value={compact(me.stats.cellsOwned)} icon="grid" color={me.color} />
+            <Stat label="Land" value={compact(me.stats.cellsOwned)} icon="grid" color={me.color} />
             <Stat label="Area" value={area(me.stats.areaM2)} icon="expand" color={colors.purple} />
             <Stat label="Tribute" value={compact(me.stats.contributionPoints)} icon="people" color={colors.gold} />
           </Row>
