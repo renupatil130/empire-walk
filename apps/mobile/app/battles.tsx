@@ -27,19 +27,19 @@ export default function Battles() {
   return (
     <Screen>
       {isLeader && (
-        <Card accent={colors.magenta}>
+        <Card>
           <H2>Declare war (the friendly kind)</H2>
           <T dim size={13}>Challenge another group. The side that claims more new territory (or walks further) wins XP for everyone.</T>
           <Row gap={6}>
-            <Pill label="Territory" active={metric === 'new_cells'} onPress={() => setMetric('new_cells')} color={colors.magenta} />
-            <Pill label="Distance" active={metric === 'distance_m'} onPress={() => setMetric('distance_m')} color={colors.magenta} />
+            <Pill label="Territory" active={metric === 'new_cells'} onPress={() => setMetric('new_cells')} />
+            <Pill label="Distance" active={metric === 'distance_m'} onPress={() => setMetric('distance_m')} />
           </Row>
           <Input placeholder="Search rival group" value={search} onChangeText={setSearch}
             onSubmitEditing={() => api<Group[]>(`/groups?q=${encodeURIComponent(search)}`).then((g) => setFound(g.filter((x) => x.id !== me?.groupId)))} />
           {found.map((g) => (
             <Row key={g.id} style={{ justifyContent: 'space-between' }}>
               <Row gap={8}><Avatar uri={g.logoUrl} name={g.name} color={g.color} size={30} /><T bold>{g.name}</T></Row>
-              <Button title="Challenge" color={colors.magenta} style={{ paddingVertical: 8 }} onPress={async () => {
+              <Button title="Challenge" onPress={async () => {
                 try {
                   await api('/battles', { body: { opponentGroupId: g.id, metric, days: 7 } });
                   setFound([]);
@@ -56,10 +56,10 @@ export default function Battles() {
         const total = b.scores.reduce((a: number, s: any) => a + s.score, 0) || 1;
         const needsReply = b.status === 'pending' && b.kind === 'group_vs_group' && b.group_b === me?.groupId && isLeader;
         return (
-          <Card key={b.id} accent={b.status === 'active' ? colors.magenta : undefined}>
+          <Card key={b.id}>
             <Row style={{ justifyContent: 'space-between' }}>
               <T bold style={{ flex: 1 }}>{b.title}</T>
-              <T size={12} color={b.status === 'active' ? colors.magenta : colors.textMute}>{b.status.toUpperCase()}</T>
+              <T size={12.5} color={b.status === 'active' ? colors.text : colors.textMute}>{b.status[0].toUpperCase() + b.status.slice(1)}</T>
             </Row>
             <T mute size={12}>{b.kind === 'city_conquest' ? 'City conquest' : 'Group battle'} · ends {new Date(b.ends_at).toLocaleDateString()} · {b.reward_xp} XP prize</T>
             {b.kind === 'group_vs_group' && b.scores.length === 2 && (
@@ -77,7 +77,7 @@ export default function Battles() {
             {b.status === 'finished' && <T color={colors.gold}>🏆 {b.winner_group_id === b.group_a ? b.group_a_name : b.winner_group_id === b.group_b ? b.group_b_name : b.winner_group_id ? 'Winner decided' : 'Draw'}</T>}
             {needsReply && (
               <Row gap={8}>
-                <Button title="Accept" color={colors.magenta} style={{ flex: 1 }} onPress={async () => { await api(`/battles/${b.id}/respond`, { body: { accept: true } }); load(); }} />
+                <Button title="Accept" style={{ flex: 1 }} onPress={async () => { await api(`/battles/${b.id}/respond`, { body: { accept: true } }); load(); }} />
                 <Button title="Decline" variant="outline" color={colors.textDim} style={{ flex: 1 }} onPress={async () => { await api(`/battles/${b.id}/respond`, { body: { accept: false } }); load(); }} />
               </Row>
             )}

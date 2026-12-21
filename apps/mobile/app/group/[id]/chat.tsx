@@ -10,7 +10,7 @@ import { Crest } from '../../../src/components/heraldry';
 import { onRealtime } from '../../../src/realtime';
 import { useAuth } from '../../../src/state/auth';
 import { colors, fonts } from '../../../src/theme';
-import { Backdrop, Button, Row, T } from '../../../src/ui';
+import { Backdrop, Eyebrow, Row, T } from '../../../src/ui';
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
@@ -93,8 +93,8 @@ export default function WarCouncil() {
     if (m.kind === 'system') {
       return (
         <View style={{ alignItems: 'center', marginVertical: 8 }}>
-          <View style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, borderWidth: 1, borderColor: colors.goldDark, backgroundColor: colors.systemBanner }}>
-            <Text style={{ fontFamily: fonts.heading, fontSize: 12, color: colors.goldLight, textAlign: 'center', letterSpacing: 0.4 }}>{m.body}</Text>
+          <View style={{ paddingHorizontal: 24, paddingVertical: 2, maxWidth: '88%' }}>
+            <Text style={{ fontFamily: fonts.body, fontSize: 12.5, lineHeight: 18, color: colors.textDim, textAlign: 'center' }}>{m.body}</Text>
           </View>
           <T mute size={10}>{time(m.createdAt)}</T>
         </View>
@@ -105,24 +105,24 @@ export default function WarCouncil() {
       <Pressable onLongPress={() => onLong(m)} style={{ flexDirection: mine ? 'row-reverse' : 'row', alignItems: 'flex-end', gap: 8, marginVertical: 4 }}>
         {!mine && <Crest crest={m.user?.crest} fallbackColor={m.user?.color} size={26} />}
         <View style={{ maxWidth: '78%', gap: 3 }}>
-          {!mine && <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: m.user?.color ?? colors.textDim }}>{m.user?.empireName}</Text>}
+          {!mine && <Text style={{ fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.textDim, marginLeft: 4 }}>{m.user?.empireName}</Text>}
           <View style={{
-            backgroundColor: m.kind === 'rally' ? colors.rallyBg : mine ? colors.mineBubble : colors.surface, borderWidth: 1,
-            borderColor: m.kind === 'rally' ? colors.gold : mine ? colors.goldDeep : colors.border, paddingHorizontal: 12, paddingVertical: 8,
-            borderRadius: 14, borderBottomRightRadius: mine ? 2 : 14, borderBottomLeftRadius: mine ? 14 : 2,
+            backgroundColor: m.kind === 'rally' ? 'transparent' : mine ? colors.mineBubble : colors.surface, borderWidth: m.kind === 'rally' ? 1 : 0,
+            borderColor: colors.text, paddingHorizontal: 14, paddingVertical: 10,
+            borderRadius: 20, borderBottomRightRadius: mine ? 6 : 20, borderBottomLeftRadius: mine ? 20 : 6,
           }}>
             {m.kind === 'rally' && (
               <Row gap={6} style={{ marginBottom: 4 }}>
-                <Ionicons name="flag" size={14} color={colors.gold} />
-                <Text style={{ fontFamily: fonts.displayBold, fontSize: 11, color: colors.goldLight, letterSpacing: 1 }}>RALLY POINT</Text>
+                <Ionicons name="flag-outline" size={13} color={colors.text} />
+                <Eyebrow style={{ color: colors.text }}>Rally point</Eyebrow>
               </Row>
             )}
-            <T color={m.hidden ? colors.textMute : colors.text}>{m.body}</T>
+            <T color={m.hidden ? colors.textMute : mine && m.kind !== 'rally' ? colors.mineText : colors.text}>{m.body}</T>
             {m.kind === 'rally' && m.payload?.lat && (
               <Pressable onPress={() => Linking.openURL(Platform.OS === 'ios'
                 ? `http://maps.apple.com/?daddr=${m.payload.lat},${m.payload.lng}&dirflg=w`
                 : `https://www.google.com/maps/dir/?api=1&destination=${m.payload.lat},${m.payload.lng}&travelmode=walking`)}>
-                <T color={colors.gold} size={12}>Get walking directions ›</T>
+                <T size={13} style={{ textDecorationLine: 'underline', marginTop: 4 }}>Walking directions</T>
               </Pressable>
             )}
           </View>
@@ -147,22 +147,24 @@ export default function WarCouncil() {
         ListEmptyComponent={<T dim style={{ textAlign: 'center', marginTop: 40 }}>Plan your next conquest. Everyone in the alliance sees this council.</T>}
       />
       {rally && (
-        <Row gap={6} style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.rallyBg, borderTopWidth: 1, borderColor: colors.gold }}>
-          <Ionicons name="flag" size={14} color={colors.gold} />
+        <Row gap={8} style={{ paddingHorizontal: 16, paddingVertical: 8, backgroundColor: colors.surface }}>
+          <Ionicons name="flag-outline" size={14} color={colors.text} />
           <T size={12} style={{ flex: 1 }}>Rally point set at your location. Your message becomes its name. Pick a public place.</T>
         </Row>
       )}
-      <Row gap={8} style={{ padding: 10, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderColor: colors.goldDark, backgroundColor: colors.bar }}>
-        <Pressable onPress={pinRally} style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 10, borderColor: rally ? colors.gold : colors.goldDark, backgroundColor: rally ? colors.rallyBg : 'transparent' }}>
-          <Ionicons name="flag" size={18} color={colors.gold} />
+      <Row gap={8} style={{ paddingHorizontal: 12, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 10), backgroundColor: colors.bg }}>
+        <Pressable onPress={pinRally} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: rally ? colors.text : colors.surface }}>
+          <Ionicons name="flag-outline" size={18} color={rally ? colors.bg : colors.text} />
         </Pressable>
         <TextInput
           value={text} onChangeText={setText} placeholder={rally ? 'Name the rally point…' : 'Speak to your alliance…'} placeholderTextColor={colors.textMute}
           multiline maxLength={1000}
-          style={{ flex: 1, minHeight: 42, maxHeight: 110, color: colors.text, fontFamily: fonts.bodyMedium, fontSize: 15, backgroundColor: colors.inset,
-            borderWidth: 1, borderColor: colors.goldDark, borderRadius: 3, paddingHorizontal: 12, paddingVertical: 10 }}
+          style={{ flex: 1, minHeight: 44, maxHeight: 110, color: colors.text, fontFamily: fonts.body, fontSize: 15, backgroundColor: colors.surface,
+            borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12 }}
         />
-        <Button title="Send" size="sm" onPress={send} loading={sending} disabled={!text.trim()} />
+        <Pressable onPress={send} disabled={!text.trim() || sending} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center', opacity: text.trim() ? 1 : 0.3 }}>
+          <Ionicons name="arrow-up" size={20} color={colors.bg} />
+        </Pressable>
       </Row>
     </KeyboardAvoidingView>
   );

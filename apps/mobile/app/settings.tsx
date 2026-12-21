@@ -11,7 +11,7 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint: string;
   return (
     <Row style={{ justifyContent: 'space-between' }}>
       <View style={{ flex: 1, paddingRight: 12 }}><T bold>{label}</T><T dim size={12}>{hint}</T></View>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.cyan, false: colors.border }} />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.text, false: colors.hairline }} thumbColor={colors.bg} {...({ activeThumbColor: colors.bg } as any)} />
     </Row>
   );
 }

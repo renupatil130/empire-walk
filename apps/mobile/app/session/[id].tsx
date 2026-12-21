@@ -31,7 +31,7 @@ export default function SessionSummary() {
   return (
     <Screen>
       <View style={{ alignItems: 'center', gap: 6 }}>
-        <Text style={{ fontFamily: fonts.display, fontSize: 40, color: verified ? colors.lime : s.status === 'flagged' ? colors.gold : colors.danger }}>
+        <Text style={{ fontFamily: fonts.display, fontSize: 40, color: verified ? colors.text : s.status === 'flagged' ? colors.textDim : colors.danger }}>
           {verified ? `+${s.newCells}` : s.status === 'flagged' ? 'IN REVIEW' : 'NOT COUNTED'}
         </Text>
         <T dim>{verified ? 'territories conquered' : s.status === 'flagged' ? 'Fitness saved · territory pending review' : 'This activity could not be verified'}</T>

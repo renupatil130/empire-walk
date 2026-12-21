@@ -1,20 +1,18 @@
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../src/api/client';
 import type { Challenge, Post, Wallet } from '../../src/api/types';
 import { ChallengeRow } from '../../src/components/ChallengeRow';
-import { Glow, Coin, Crest, Medallion } from '../../src/components/heraldry';
+import { Coin, Medallion } from '../../src/components/heraldry';
 import { Hud } from '../../src/components/Hud';
 import { PostCard } from '../../src/components/PostCard';
 import { area, compact, km } from '../../src/format';
 import { useAuth } from '../../src/state/auth';
-import { colors, fonts, glow, space } from '../../src/theme';
+import { colors, space, typo } from '../../src/theme';
 import { useTracker } from '../../src/tracker';
-import { Backdrop, Button, Card, Progress, Row, Section, Stat, T } from '../../src/ui';
+import { BigNumber, Button, Card, Divider, Eyebrow, H1, ListRow, Progress, Row, Section, Stat, StatRow, T } from '../../src/ui';
 
 function until(iso: string) {
   const s = Math.max(0, (new Date(iso).getTime() - Date.now()) / 1000);
@@ -22,17 +20,6 @@ function until(iso: string) {
   const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
   return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
-}
-
-function QuickAction({ icon, label, color, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; color: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-      <LinearGradient colors={[color + '55', colors.inset]} style={[{ width: 54, height: 54, borderRadius: 4, borderWidth: 1, borderColor: color, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '45deg' }] }, glow(color, 0.3)]}>
-        <Ionicons name={icon} size={22} color={colors.text} style={{ transform: [{ rotate: '-45deg' }] }} />
-      </LinearGradient>
-      <Text style={{ fontFamily: fonts.heading, fontSize: 10, color: colors.textDim, letterSpacing: 1, marginTop: 4 }}>{label.toUpperCase()}</Text>
-    </Pressable>
-  );
 }
 
 export default function Throne() {
@@ -58,97 +45,102 @@ export default function Throne() {
 
   if (!me) return null;
   const p = me.progress;
-  const bannerColor = colors.gold; // the empire's own colour lives on its crest
+  const daily = challenges.filter((c) => c.period === 'daily').slice(0, 3);
+  const place = me.region ? `${me.region.district}, ${me.region.state}` : null;
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
-      <Backdrop />
-      <Hud />
+      <Hud bare />
       <ScrollView
-        contentContainerStyle={{ padding: space(4), gap: space(4), paddingBottom: 130 }}
-        refreshControl={<RefreshControl tintColor={colors.gold} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: space(5), paddingTop: space(4), gap: space(4), paddingBottom: 140 }}
+        refreshControl={<RefreshControl tintColor={colors.text} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
       >
-        {/* ── The empire banner ── */}
-        <Card accent={bannerColor} padding={0}>
-          <LinearGradient colors={[bannerColor + '66', bannerColor + '10', 'transparent']} style={{ padding: space(4), gap: 14, borderRadius: 4 }}>
-            <Row gap={16}>
-              <Glow size={84} strength={0.45}><Crest crest={me.crest} fallbackColor={me.color} size={84} /></Glow>
-              <View style={{ flex: 1, gap: 4 }}>
-                <Text style={{ fontFamily: fonts.heading, color: colors.gold, fontSize: 10.5, letterSpacing: 2 }}>
-                  {me.levelBadge} {me.levelTitle.toUpperCase()}
-                </Text>
-                <Text numberOfLines={2} style={{ fontFamily: fonts.display, color: colors.text, fontSize: 22, lineHeight: 26, textShadowColor: colors.textShadow, textShadowRadius: 10 }}>
-                  {me.empireName}
-                </Text>
-                <T dim size={13}>{me.title ? `${me.title} · ` : ''}@{me.username}{me.region ? ` · ${me.region.district}, ${me.region.state}` : ''}</T>
-              </View>
-              <Medallion level={me.level} progress={p?.overall ?? 1} size={54} />
+        {/* ── Hero ── */}
+        <View style={{ gap: 6 }}>
+          <Eyebrow>{me.levelTitle}{place ? `  ·  ${place}` : ''}</Eyebrow>
+          <H1 size={46}>{me.empireName}</H1>
+          <T dim size={14}>{me.title ? `${me.title}  ·  ` : ''}@{me.username}</T>
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: space(4) }}>
+          <View>
+            <BigNumber value={compact(me.stats.cellsOwned)} size={96} />
+            <T dim size={14} style={{ marginTop: -2 }}>territories held</T>
+          </View>
+          <Pressable onPress={() => router.push('/achievements')} style={{ alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <Medallion level={me.level} progress={p?.overall ?? 1} size={60} />
+            <T mute size={12}>Level</T>
+          </Pressable>
+        </View>
+
+        <Divider />
+        <StatRow>
+          <Stat label="Realm" value={area(me.stats.areaM2)} />
+          <Stat label="Marched" value={km(me.stats.totalDistanceM, 0)} />
+          <Stat label="Tribute" value={compact(me.stats.contributionPoints)} />
+        </StatRow>
+        <Divider />
+
+        {p ? (
+          <View style={{ gap: 10 }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <T size={14}>Next rank  <T size={14} dim>{p.next.title}</T></T>
+              <T size={14} style={typo.num}>{Math.round(p.overall * 100)}%</T>
             </Row>
-            <Row gap={8}>
-              <Stat label="Land" value={compact(me.stats.cellsOwned)} icon="grid" color={bannerColor} />
-              <Stat label="Realm" value={area(me.stats.areaM2)} icon="expand" color={colors.royal} />
-              <Stat label="Tribute" value={compact(me.stats.contributionPoints)} icon="people" color={colors.gold} />
-            </Row>
-            {p ? (
-              <View style={{ gap: 6 }}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <T dim size={13}>Ascend to {p.next.badge} {p.next.title}</T>
-                  <Text style={{ fontFamily: fonts.number, color: colors.gold }}>{Math.round(p.overall * 100)}%</Text>
-                </Row>
-                {[['Glory', p.xp, `${compact(me.stats.xp)} / ${compact(p.next.requires.xp)} XP`], ['Land', p.cells, `${me.stats.cellsOwned} / ${p.next.requires.cells}`],
-                  ['Marches', p.distance, `${km(me.stats.totalDistanceM, 0)} / ${p.next.requires.distanceKm} km`]].map(([label, v, txt]) => (
-                  <Row key={label as string} gap={8}>
-                    <Text style={{ width: 62, fontFamily: fonts.heading, fontSize: 10, color: colors.textMute, letterSpacing: 1 }}>{(label as string).toUpperCase()}</Text>
-                    <View style={{ flex: 1 }}><Progress value={v as number} color={(v as number) >= 1 ? colors.jade : colors.gold} height={7} /></View>
-                    <Text style={{ width: 96, textAlign: 'right', fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.textDim }}>{txt as string}</Text>
-                  </Row>
-                ))}
-              </View>
-            ) : <T color={colors.gold}>🐉 The highest dynasty rank is yours.</T>}
-          </LinearGradient>
-        </Card>
+            <Progress value={p.overall} />
+            <T mute size={12.5} style={typo.num}>
+              {compact(me.stats.xp)}/{compact(p.next.requires.xp)} XP  ·  {me.stats.cellsOwned}/{p.next.requires.cells} land  ·  {km(me.stats.totalDistanceM, 0)}/{p.next.requires.distanceKm} km
+            </T>
+          </View>
+        ) : <T dim>You hold the highest dynasty rank.</T>}
 
         <Button
+          style={{ marginTop: space(2) }}
           title={tracker.status === 'tracking' ? `Marching · ${km(tracker.distanceM)} · +${tracker.newCellsPreview} land` : 'March out & conquer'}
-          icon={tracker.status === 'tracking' ? 'flag' : 'walk'} size="lg"
-          color={colors.gold}
+          size="lg"
           onPress={() => router.push('/(tabs)/map')}
         />
 
         {/* ── Treasury ── */}
-        <Card title="Royal Treasury" onPress={() => router.push('/treasury')}>
-          <Row style={{ justifyContent: 'space-around' }}>
+        <Section title="Treasury" action="Open" onAction={() => router.push('/treasury')} />
+        <Card onPress={() => router.push('/treasury')} padding={space(5)}>
+          <StatRow>
             {(['gold', 'silver', 'bronze'] as const).map((k) => (
-              <View key={k} style={{ alignItems: 'center', gap: 4 }}>
-                <Coin kind={k} size={40} />
-                <Text style={{ fontFamily: fonts.number, fontSize: 22, color: colors.text }}>{compact(me.stats[k])}</Text>
-                <Text style={{ fontFamily: fonts.heading, fontSize: 9.5, color: colors.textMute, letterSpacing: 1.2 }}>{k.toUpperCase()}</Text>
-              </View>
+              <Stat key={k} label={k[0].toUpperCase() + k.slice(1)} value={compact(me.stats[k])} size={28} iconNode={<Coin kind={k} size={12} />} />
             ))}
-          </Row>
+          </StatRow>
           {wallet && (
-            <Row style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: colors.goldDark, paddingTop: 10 }}>
-              <T size={13} color={wallet.schedule.goldLive ? colors.gold : colors.textDim}>
-                {wallet.schedule.goldLive ? `👑 Gold rush! Ends in ${until(wallet.schedule.goldEndsAt!)}` : `Gold rush in ${until(wallet.schedule.nextGoldAt)}`}
-              </T>
-              <T size={13} dim>Worth ₹{(wallet.cashValuePaise / 100).toFixed(0)}</T>
-            </Row>
+            <>
+              <Divider style={{ marginTop: space(2) }} />
+              <Row style={{ justifyContent: 'space-between' }}>
+                <T size={13} dim>{wallet.schedule.goldLive ? `Gold rush live · ends in ${until(wallet.schedule.goldEndsAt!)}` : `Next gold rush in ${until(wallet.schedule.nextGoldAt)}`}</T>
+                <T size={13} style={typo.num}>₹{(wallet.cashValuePaise / 100).toFixed(0)}</T>
+              </Row>
+            </>
           )}
         </Card>
 
-        <Row gap={4} style={{ paddingVertical: 4 }}>
-          <QuickAction icon="flash" label="Wars" color={colors.gold} onPress={() => router.push('/battles')} />
-          <QuickAction icon="ribbon" label="Honours" color={colors.royal} onPress={() => router.push('/achievements')} />
-          <QuickAction icon="storefront" label="Bazaar" color={colors.gold} onPress={() => router.push('/treasury?tab=offers')} />
-          <QuickAction icon="person" label="Ruler" color={colors.sapphire} onPress={() => router.push('/(tabs)/profile')} />
-        </Row>
-
-        <Card title="Royal Decrees">
-          {challenges.filter((c) => c.period === 'daily').slice(0, 3).map((c) => <ChallengeRow key={c.id} c={c} />)}
-          <Pressable onPress={() => router.push('/challenges')}><T color={colors.gold} size={13} style={{ textAlign: 'right' }}>All decrees ›</T></Pressable>
+        {/* ── Shortcuts ── */}
+        <Section title="Empire" />
+        <Card padding={0} style={{ paddingHorizontal: space(5), gap: 0 }}>
+          <ListRow icon="flash-outline" title="Wars" subtitle="Battles for contested land" onPress={() => router.push('/battles')} />
+          <ListRow icon="ribbon-outline" title="Honours" subtitle="Achievements and titles" onPress={() => router.push('/achievements')} />
+          <ListRow icon="bag-outline" title="Bazaar" subtitle="Shop offers and gift coupons" onPress={() => router.push('/treasury?tab=offers')} />
+          <ListRow icon="person-outline" title="Ruler" subtitle="Profile, crest and settings" onPress={() => router.push('/(tabs)/profile')} last />
         </Card>
 
-        <Section title="Chronicle of the Realm" />
+        <Section title="Today's decrees" action="See all" onAction={() => router.push('/challenges')} />
+        <Card>
+          {daily.length === 0 ? <T dim>No decrees today.</T> : daily.map((c, i) => (
+            <View key={c.id} style={{ gap: space(3) }}>
+              {i > 0 && <Divider />}
+              <ChallengeRow c={c} />
+            </View>
+          ))}
+        </Card>
+
+        <Section title="Chronicle" />
         {feed.length === 0 ? <T dim>Follow other rulers to read of their conquests here.</T> : feed.map((x) => <PostCard key={x.id} post={x} />)}
       </ScrollView>
     </SafeAreaView>

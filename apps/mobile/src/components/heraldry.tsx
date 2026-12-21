@@ -109,7 +109,7 @@ export function Crest({ crest, fallbackColor = colors.crimson, size = 64 }: { cr
     shield: crest?.shield ?? 'heater', division: crest?.division ?? 'plain', emblem: crest?.emblem ?? 'crown',
     primary: crest?.primary ?? fallbackColor, secondary: crest?.secondary ?? '#1C1C1C', metal: crest?.metal ?? 'gold',
   };
-  const metal = c.metal === 'gold' ? [colors.goldLight, colors.gold, colors.goldDeep] : ['#FFFFFF', colors.silver, colors.silverDeep];
+  const metal = c.metal === 'gold' ? ['#F6E3A8', '#D4AE52', '#8A6A22'] : ['#FFFFFF', colors.silver, colors.silverDeep];
   const path = SHIELDS[c.shield];
   return (
     <Svg width={size} height={size * 1.2} viewBox="0 0 100 120">
@@ -182,60 +182,31 @@ export function CoinCount({ kind, value, size = 18 }: { kind: CoinKind; value: s
 
 // ───────────────────────── Level medallion ─────────────────────────
 
-/** Gilded ring showing progress to the next dynasty rank, with the level in the middle. */
-export function Medallion({ level, progress, size = 56, color = colors.gold, children }: {
+/** Thin progress ring with the level in the middle. */
+export function Medallion({ level, progress, size = 56, children }: {
   level?: number; progress: number; size?: number; color?: string; children?: React.ReactNode;
 }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const r = 44;
+  const r = 46;
   const circ = 2 * Math.PI * r;
+  const sw = size < 32 ? 8 : 4;
   return (
     <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <Svg width={size} height={size} viewBox="0 0 100 100" style={{ position: 'absolute' }}>
-        <Defs>
-          <LinearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={colors.goldLight} /><Stop offset="1" stopColor={colors.goldDeep} />
-          </LinearGradient>
-        </Defs>
-        <Circle cx={50} cy={50} r={r} stroke={colors.goldDark} strokeWidth={7} fill={colors.bgElevated} />
-        <Circle cx={50} cy={50} r={r} stroke={color} strokeWidth={7} fill="none" strokeLinecap="round"
+        <Circle cx={50} cy={50} r={r} stroke={colors.hairline} strokeWidth={sw} fill={size < 32 ? colors.bg : 'none'} />
+        <Circle cx={50} cy={50} r={r} stroke={colors.text} strokeWidth={sw} fill="none" strokeLinecap="round"
           strokeDasharray={`${circ * Math.max(0.02, Math.min(1, progress))} ${circ}`} transform="rotate(-90 50 50)" />
-        <Circle cx={50} cy={50} r={36} stroke={`url(#g${id})`} strokeWidth={1.5} fill="none" />
       </Svg>
-      {children ?? <Text style={{ fontFamily: fonts.displayBold, color: colors.goldLight, fontSize: size * 0.32 }}>{level}</Text>}
+      {children ?? <Text style={{ fontFamily: fonts.bodyMedium, color: colors.text, fontSize: size * 0.36, letterSpacing: -0.5 }}>{level}</Text>}
     </View>
   );
 }
 
-/** Small diamond-and-line ornament used to separate sections. */
-export function Ornament({ width = 160, color = colors.goldDeep }: { width?: number; color?: string }) {
-  return (
-    <Svg width={width} height={12} viewBox={`0 0 ${width} 12`}>
-      <Path d={`M0 6 H${width / 2 - 12}`} stroke={color} strokeWidth={1} />
-      <Path d={`M${width / 2 + 12} 6 H${width}`} stroke={color} strokeWidth={1} />
-      <Polygon points={`${width / 2},0 ${width / 2 + 7},6 ${width / 2},12 ${width / 2 - 7},6`} fill={color} />
-      <Circle cx={width / 2 - 16} cy={6} r={2} fill={color} /><Circle cx={width / 2 + 16} cy={6} r={2} fill={color} />
-    </Svg>
-  );
+/** Hairline separator (formerly a diamond ornament). */
+export function Ornament({ width = 160 }: { width?: number; color?: string }) {
+  return <View style={{ width, height: 1, backgroundColor: colors.hairline }} />;
 }
 
-/** Soft radial halo behind a crest or coin (a real glow on every platform, no square shadows). */
-export function Glow({ color = colors.gold, size, strength = 0.55, children }: { color?: string; size: number; strength?: number; children: React.ReactNode }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const s = size * 1.7;
-  return (
-    <View style={{ width: s, height: s, margin: -(s - size) / 2, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg width={s} height={s} style={{ position: 'absolute', left: 0, top: 0 }} pointerEvents="none">
-        <Defs>
-          <RadialGradient id={`h${id}`} cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={color} stopOpacity={strength} />
-            <Stop offset="0.55" stopColor={color} stopOpacity={strength * 0.35} />
-            <Stop offset="1" stopColor={color} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle cx={s / 2} cy={s / 2} r={s / 2} fill={`url(#h${id})`} />
-      </Svg>
-      {children}
-    </View>
-  );
+/** Halo wrapper. The monochrome design uses no glows, so this only reserves the same footprint. */
+export function Glow({ children }: { color?: string; size: number; strength?: number; children: React.ReactNode }) {
+  return <>{children}</>;
 }

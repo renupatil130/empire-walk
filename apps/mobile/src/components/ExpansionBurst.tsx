@@ -45,7 +45,7 @@ function Burst({ color, n }: { color: string; n: number }) {
         </Svg>
       </Animated.View>
       <Animated.View style={{ position: 'absolute', opacity, transform: [{ translateY: rise }] }}>
-        <Text style={{ fontFamily: fonts.display, color, fontSize: 22, textShadowColor: color, textShadowRadius: 12 }}>+1 TERRITORY</Text>
+        <Text style={{ fontFamily: fonts.serif, color: '#FFFFFF', fontSize: 30, textShadowColor: '#000', textShadowRadius: 8 }}>+1 territory</Text>
         <Text style={{ fontFamily: fonts.bodyBold, color: colors.text, fontSize: 13, textAlign: 'center' }}>{n} new this walk</Text>
       </Animated.View>
     </View>

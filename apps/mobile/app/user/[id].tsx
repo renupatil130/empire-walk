@@ -29,7 +29,7 @@ export default function UserProfile() {
         <Avatar uri={u.avatarUrl} name={u.username} color={u.color} size={88} />
         <H1 style={{ textAlign: 'center' }}>{u.empireName}</H1>
         <T dim>@{u.username}{u.group ? ` · ${u.group.name}` : ''}</T>
-        <Text style={{ fontFamily: fonts.displayBold, color: u.color, letterSpacing: 2 }}>{u.levelBadge} {u.levelTitle.toUpperCase()}</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, color: colors.textDim, fontSize: 13, letterSpacing: 1.4, textTransform: 'uppercase' }}>{u.levelTitle}</Text>
         {u.bio ? <T dim style={{ textAlign: 'center' }}>{u.bio}</T> : null}
         <T mute size={12}>{u.followers} followers · {u.following} following</T>
       </View>

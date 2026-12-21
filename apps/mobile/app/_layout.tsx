@@ -1,7 +1,6 @@
 import '../src/tracker'; // registers background location tasks at startup
-import { Cinzel_600SemiBold, Cinzel_700Bold } from '@expo-google-fonts/cinzel';
-import { CinzelDecorative_700Bold } from '@expo-google-fonts/cinzel-decorative';
-import { Rajdhani_500Medium, Rajdhani_600SemiBold, Rajdhani_700Bold } from '@expo-google-fonts/rajdhani';
+import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif';
+import { InterTight_300Light, InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold } from '@expo-google-fonts/inter-tight';
 import Mapbox from '@rnmapbox/maps';
 import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
@@ -45,8 +44,9 @@ function Gate() {
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: colors.bg },
-        headerTitleStyle: { fontFamily: fonts.displayBold, fontSize: 16, color: colors.goldLight },
-        headerTintColor: colors.gold,
+        headerTitleStyle: { fontFamily: fonts.bodyBold, fontSize: 16, color: colors.text },
+        headerTintColor: colors.text,
+        headerBackButtonDisplayMode: 'minimal',
         contentStyle: { backgroundColor: colors.bg },
         headerShadowVisible: false,
       }}
@@ -54,26 +54,26 @@ function Gate() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="session/[id]" options={{ title: 'Activity', presentation: 'modal' }} />
-      <Stack.Screen name="group/[id]/index" options={{ title: 'Alliance Hall' }} />
-      <Stack.Screen name="group/create" options={{ title: 'Found an Alliance', presentation: 'modal' }} />
+      <Stack.Screen name="group/[id]/index" options={{ title: 'Alliance' }} />
+      <Stack.Screen name="group/create" options={{ title: 'New alliance', presentation: 'modal' }} />
       <Stack.Screen name="user/[id]" options={{ title: 'Empire' }} />
       <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
-      <Stack.Screen name="challenges" options={{ title: 'Royal Decrees' }} />
-      <Stack.Screen name="battles" options={{ title: 'Wars & Battles' }} />
+      <Stack.Screen name="challenges" options={{ title: 'Decrees' }} />
+      <Stack.Screen name="battles" options={{ title: 'Wars' }} />
       <Stack.Screen name="achievements" options={{ title: 'Achievements' }} />
-      <Stack.Screen name="shop" options={{ title: 'Empire Shop' }} />
-      <Stack.Screen name="settings" options={{ title: 'Settings & Privacy' }} />
+      <Stack.Screen name="shop" options={{ title: 'Shop' }} />
+      <Stack.Screen name="settings" options={{ title: 'Settings' }} />
       <Stack.Screen name="post/[id]" options={{ title: 'Comments' }} />
-      <Stack.Screen name="treasury" options={{ title: 'Royal Treasury' }} />
-      <Stack.Screen name="kyc" options={{ title: 'Verify Identity', presentation: 'modal' }} />
-      <Stack.Screen name="crest" options={{ title: 'Forge Your Crest', presentation: 'modal' }} />
-      <Stack.Screen name="group/[id]/chat" options={{ title: 'War Council' }} />
+      <Stack.Screen name="treasury" options={{ title: 'Treasury' }} />
+      <Stack.Screen name="kyc" options={{ title: 'Verify identity', presentation: 'modal' }} />
+      <Stack.Screen name="crest" options={{ title: 'Your crest', presentation: 'modal' }} />
+      <Stack.Screen name="group/[id]/chat" options={{ title: 'Council' }} />
     </Stack>
   );
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ CinzelDecorative_700Bold, Cinzel_600SemiBold, Cinzel_700Bold, Rajdhani_500Medium, Rajdhani_600SemiBold, Rajdhani_700Bold });
+  const [loaded] = useFonts({ InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic, InterTight_300Light, InterTight_400Regular, InterTight_500Medium, InterTight_600SemiBold });
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <SafeAreaProvider>

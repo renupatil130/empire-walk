@@ -6,8 +6,8 @@ import type { GroupDetail } from '../../../src/api/types';
 import { ago, area, compact, km } from '../../../src/format';
 import { onRealtime, reconnectRealtime } from '../../../src/realtime';
 import { useAuth } from '../../../src/state/auth';
-import { colors } from '../../../src/theme';
-import { Avatar, Button, Card, H1, H2, Input, Loading, Row, Screen, Stat, T } from '../../../src/ui';
+import { colors, fonts, typo } from '../../../src/theme';
+import { Avatar, Button, Card, Divider, H1, H2, Input, Loading, Row, Screen, Stat, StatRow, T } from '../../../src/ui';
 import { Crest } from '../../../src/components/heraldry';
 
 export default function GroupScreen() {
@@ -42,22 +42,24 @@ export default function GroupScreen() {
         <Pressable disabled={!isLeader} onPress={() => router.push(`/crest?groupId=${id}`)}>
           <Crest crest={g.crest} fallbackColor={g.color} size={110} />
         </Pressable>
-        <H1 style={{ textAlign: 'center' }}>{g.name}</H1>
-        {g.description ? <T dim style={{ textAlign: 'center' }}>{g.description}</T> : null}
-        <T mute size={12}>Rank #{g.rank} · {g.isPublic ? 'Public' : 'Invite only'} · {g.memberList.length}/{g.maxMembers} members</T>
+        <H1 size={40} style={{ textAlign: 'center', marginTop: 6 }}>{g.name}</H1>
+        {g.description ? <T dim style={{ textAlign: 'center', fontFamily: fonts.serifItalic, fontSize: 18 }}>“{g.description}”</T> : null}
+        <T mute size={12.5}>Rank {g.rank} · {g.isPublic ? 'Public' : 'Invite only'} · {g.memberList.length}/{g.maxMembers} members</T>
       </View>
 
-      <Row gap={8}>
-        <Stat label="Territory" value={compact(g.cellsOwned)} icon="grid" color={g.color} />
-        <Stat label="Area" value={area(g.areaM2)} icon="expand" color={colors.purple} />
-        <Stat label="Distance" value={km(g.totalDistanceM, 0)} icon="footsteps" />
-      </Row>
+      <Divider />
+      <StatRow>
+        <Stat label="Territory" value={compact(g.cellsOwned)} />
+        <Stat label="Area" value={area(g.areaM2)} />
+        <Stat label="Distance" value={km(g.totalDistanceM, 0)} />
+      </StatRow>
+      <Divider />
 
       {!g.isMember && !me?.groupId && (
-        <Button title="Swear allegiance" icon="enter" color={g.color} onPress={act(() => api(`/groups/${id}/join`, { body: {} }), async () => { await refreshMe(); reconnectRealtime(); })} />
+        <Button title="Swear allegiance" size="lg" onPress={act(() => api(`/groups/${id}/join`, { body: {} }), async () => { await refreshMe(); reconnectRealtime(); })} />
       )}
 
-      {g.isMember && <Button title="Enter War Council" icon="chatbubbles" onPress={() => router.push(`/group/${id}/chat`)} />}
+      {g.isMember && <Button title="Open war council" icon="chatbubble-outline" onPress={() => router.push(`/group/${id}/chat`)} />}
 
       {g.isMember && (
         <Card>
@@ -70,7 +72,7 @@ export default function GroupScreen() {
       )}
 
       <Card>
-        <H2>Members & contribution</H2>
+        <H2>Members and contribution</H2>
         {g.memberList.map((m) => {
           const share = g.cellsOwned ? m.cellsClaimed / g.cellsOwned : 0;
           return (
@@ -84,14 +86,14 @@ export default function GroupScreen() {
                   <T bold>{m.username}{m.role === 'leader' ? ' 👑' : ''}</T>
                   <T dim size={12}>{km(m.distanceM, 1)} · {m.cellsClaimed} cells · {compact(m.xp)} XP</T>
                 </View>
-                <T bold color={g.color}>{Math.round(share * 100)}%</T>
+                <T bold style={typo.num}>{Math.round(share * 100)}%</T>
               </Row>
             </Pressable>
           );
         })}
       </Card>
 
-      {isLeader && <Button title="Declare war" icon="flash" color={colors.magenta} variant="outline" onPress={() => router.push('/battles')} />}
+      {isLeader && <Button title="Declare war" icon="flash-outline" variant="outline" onPress={() => router.push('/battles')} />}
 
       <Card>
         <H2>Activity</H2>

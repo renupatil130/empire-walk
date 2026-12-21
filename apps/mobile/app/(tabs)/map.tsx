@@ -17,9 +17,9 @@ import { Hud } from '../../src/components/Hud';
 import { compact, duration, km } from '../../src/format';
 import { onRealtime } from '../../src/realtime';
 import { useAuth } from '../../src/state/auth';
-import { colors, fonts, glow, mapThemes, scheme } from '../../src/theme';
+import { colors, fonts, mapThemes, scheme, typo } from '../../src/theme';
 import { discardSession, finishSession, flushNow, setKnownCells, startSession, useTracker } from '../../src/tracker';
-import { Avatar, Button, Card, H2, Pill, Row, T } from '../../src/ui';
+import { Avatar, Button, Card, H1, Pill, Row, T } from '../../src/ui';
 
 type Layer = 'empires' | 'alliances' | 'mine';
 interface Landmark { id: string; name: string; lat: number; lng: number; bonus_xp: number; visited: boolean }
@@ -279,8 +279,8 @@ export default function WarMap() {
           {capital && (
             <Mapbox.MarkerView coordinate={capital} allowOverlap>
               <View style={{ alignItems: 'center' }}>
-                <Glow size={34} strength={0.7}><Crest crest={me?.crest} fallbackColor={myColor} size={34} /></Glow>
-                <Text style={{ fontFamily: fonts.displayBold, fontSize: 10, color: '#FFFFFF', textShadowColor: '#000', textShadowRadius: 4 }}>CAPITAL</Text>
+                <Crest crest={me?.crest} fallbackColor={myColor} size={34} />
+                <Text style={{ fontFamily: fonts.bodyBold, fontSize: 10.5, letterSpacing: 1, color: '#FFFFFF', textShadowColor: '#000', textShadowRadius: 4, marginTop: 2 }}>Capital</Text>
               </View>
             </Mapbox.MarkerView>
           )}
@@ -293,9 +293,9 @@ export default function WarMap() {
 
           {landmarks.map((l) => (
             <Mapbox.MarkerView key={l.id} coordinate={[l.lng, l.lat]}>
-              <View style={[{ width: 28, height: 28, transform: [{ rotate: '45deg' }], backgroundColor: l.visited ? colors.stone : colors.gold,
-                borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }, glow(colors.gold)]}>
-                <Ionicons name="star" size={13} color="#FFFFFF" style={{ transform: [{ rotate: '-45deg' }] }} />
+              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: l.visited ? '#000000AA' : '#FFFFFF',
+                borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="star" size={12} color={l.visited ? '#FFFFFF' : '#000000'} />
               </View>
             </Mapbox.MarkerView>
           ))}
@@ -308,11 +308,11 @@ export default function WarMap() {
 
       <SafeAreaView edges={['top']} style={{ position: 'absolute', left: 0, right: 0, top: 0 }} pointerEvents="box-none">
         <Hud translucent />
-        <View style={{ padding: 10, gap: 8 }} pointerEvents="box-none">
-          <Row gap={6}>
+        <View style={{ paddingHorizontal: 16, paddingTop: 6, gap: 10 }} pointerEvents="box-none">
+          <Row gap={6} style={{ alignSelf: 'flex-start', padding: 4, borderRadius: 999, backgroundColor: colors.glass }}>
             <Pill label="Empires" active={layer === 'empires'} onPress={() => setLayer('empires')} />
-            <Pill label="Alliances" color={colors.royal} active={layer === 'alliances'} onPress={() => setLayer('alliances')} />
-            <Pill label="My land" color={colors.jade} active={layer === 'mine'} onPress={() => setLayer('mine')} />
+            <Pill label="Alliances" active={layer === 'alliances'} onPress={() => setLayer('alliances')} />
+            <Pill label="My land" active={layer === 'mine'} onPress={() => setLayer('mine')} />
           </Row>
           <View style={{ alignSelf: 'flex-end', gap: 8 }}>
             <MapButton icon="people" onPress={() => setSheet('nearby')} />
@@ -324,21 +324,21 @@ export default function WarMap() {
         </View>
       </SafeAreaView>
 
-      <View style={{ position: 'absolute', left: 12, right: 12, bottom: 100, gap: 10 }} pointerEvents="box-none">
+      <View style={{ position: 'absolute', left: 16, right: 16, bottom: 104, gap: 10 }} pointerEvents="box-none">
         {liveCount > 0 && (
           <Pressable onPress={() => setSheet('treasure')} style={{ alignSelf: 'flex-start' }}>
-            <BlurView intensity={40} tint={scheme === 'light' ? 'light' : 'dark'} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8,
-              borderWidth: 1, borderColor: collectable.length ? colors.gold : colors.goldDark, borderRadius: 8, overflow: 'hidden', backgroundColor: colors.chip }}>
-              <Coin kind={dropsWithDistance.some((d) => d.kind === 'gold' && !d.collected) ? 'gold' : 'silver'} size={22} />
-              <Text style={{ fontFamily: fonts.displayBold, color: colors.gold, fontSize: 12, letterSpacing: 1 }}>
-                {collectable.length ? `${collectable.length} TREASURE IN REACH` : `${liveCount} TREASURE NEARBY`}
+            <BlurView intensity={50} tint={scheme === 'light' ? 'light' : 'dark'} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 6, paddingRight: 14, height: 38,
+              borderWidth: 1, borderColor: collectable.length ? colors.text : colors.hairline, borderRadius: 999, overflow: 'hidden', backgroundColor: colors.glass }}>
+              <Coin kind={dropsWithDistance.some((d) => d.kind === 'gold' && !d.collected) ? 'gold' : 'silver'} size={26} />
+              <Text style={{ fontFamily: fonts.bodyMedium, color: colors.text, fontSize: 13.5, letterSpacing: -0.1 }}>
+                {collectable.length ? `${collectable.length} treasure in reach` : `${liveCount} treasure nearby`}
               </Text>
             </BlurView>
           </Pressable>
         )}
 
         {selected && !selected.loading && (
-          <Card accent={selected.owner?.color ?? colors.goldDark} padding={12}>
+          <Card padding={16} style={{ backgroundColor: colors.glass }}>
             <Row style={{ justifyContent: 'space-between' }}>
               {selected.claimed && selected.owner ? (
                 <Pressable onPress={() => router.push(`/user/${selected.owner.id}`)} style={{ flex: 1 }}>
@@ -360,21 +360,21 @@ export default function WarMap() {
         )}
 
         {tracker.status === 'tracking' || tracker.status === 'finishing' ? (
-          <Card accent={colors.gold} padding={12}>
+          <Card padding={18} style={{ backgroundColor: colors.glass }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <HudStat label="March" value={duration(elapsed)} />
               <HudStat label="Distance" value={km(tracker.distanceM)} />
               <HudStat label="Steps" value={compact(tracker.steps)} />
-              <HudStat label="New land" value={`+${tracker.newCellsPreview}`} color={colors.gold} />
+              <HudStat label="New land" value={`+${tracker.newCellsPreview}`} />
             </Row>
             {tracker.error ? <T color={colors.danger} size={12}>{tracker.error}</T> : null}
             {collectable.map((d) => (
               <Button key={d.dropId} title={`Collect ${d.amount} ${d.kind}`} color={d.kind === 'gold' ? colors.gold : colors.silverDeep} icon="sparkles" onPress={() => collect(d)} />
             ))}
-            <Button title="Return home" icon="flag" color={colors.gold} loading={tracker.status === 'finishing'} onPress={finish} />
+            <Button title="Return home" icon="flag" variant="outline" loading={tracker.status === 'finishing'} onPress={finish} />
           </Card>
         ) : (
-          <Button title="March out" icon="walk" size="lg" onPress={start} loading={tracker.status === 'starting'} />
+          <Button title="March out" size="lg" onPress={start} loading={tracker.status === 'starting'} />
         )}
       </View>
 
@@ -386,8 +386,8 @@ export default function WarMap() {
 
 function MapButton({ icon, onPress }: { icon: keyof typeof Ionicons.glyphMap; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: colors.bar + 'E6', borderWidth: 1, borderColor: colors.goldDark, alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={icon} size={20} color={colors.gold} />
+    <Pressable onPress={onPress} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={icon} size={19} color={colors.text} />
     </Pressable>
   );
 }
@@ -395,8 +395,8 @@ function MapButton({ icon, onPress }: { icon: keyof typeof Ionicons.glyphMap; on
 function HudStat({ label, value, color = colors.text }: { label: string; value: string; color?: string }) {
   return (
     <View style={{ alignItems: 'center' }}>
-      <Text style={{ fontFamily: fonts.number, color, fontSize: 20 }}>{value}</Text>
-      <Text style={{ fontFamily: fonts.heading, color: colors.textMute, fontSize: 9, letterSpacing: 1.2 }}>{label.toUpperCase()}</Text>
+      <Text style={[{ fontFamily: fonts.bodyMedium, color, fontSize: 22, letterSpacing: -0.6 }, typo.num]}>{value}</Text>
+      <Text style={{ fontFamily: fonts.body, color: colors.textDim, fontSize: 12 }}>{label}</Text>
     </View>
   );
 }
@@ -405,8 +405,9 @@ function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () 
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: colors.scrim }} onPress={onClose} />
-      <View style={{ maxHeight: '72%', backgroundColor: colors.bgElevated, borderTopWidth: 2, borderColor: colors.gold, borderTopLeftRadius: 18, borderTopRightRadius: 18, padding: 16, gap: 12 }}>
-        <Row style={{ justifyContent: 'space-between' }}><H2>{title}</H2><Pressable onPress={onClose}><Ionicons name="close" size={22} color={colors.textDim} /></Pressable></Row>
+      <View style={{ maxHeight: '72%', backgroundColor: colors.bgElevated, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 22, paddingTop: 10, gap: 14 }}>
+        <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: colors.hairline }} />
+        <Row style={{ justifyContent: 'space-between' }}><H1 size={26}>{title}</H1><Pressable onPress={onClose} hitSlop={10}><Ionicons name="close" size={22} color={colors.textDim} /></Pressable></Row>
         <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 30 }}>{children}</ScrollView>
       </View>
     </Modal>

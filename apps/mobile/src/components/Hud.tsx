@@ -7,14 +7,14 @@ import { api } from '../api/client';
 import { compact } from '../format';
 import { onRealtime } from '../realtime';
 import { useAuth } from '../state/auth';
-import { colors, fonts, scheme } from '../theme';
-import { Coin, Crest, Medallion } from './heraldry';
+import { colors, fonts, scheme, typo } from '../theme';
+import { Coin, Crest } from './heraldry';
 
 /**
  * The resource bar every strategy game has: your crest and rank on the left, treasury on the
  * right, alerts at the far end. Tapping coins opens the Treasury.
  */
-export function Hud({ translucent }: { translucent?: boolean }) {
+export function Hud({ translucent, bare }: { translucent?: boolean; bare?: boolean }) {
   const { me } = useAuth();
   const [unread, setUnread] = useState(0);
   useEffect(() => {
@@ -23,46 +23,30 @@ export function Hud({ translucent }: { translucent?: boolean }) {
   }, []);
   if (!me) return null;
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, gap: 10 }}>
-      <Pressable onPress={() => router.push('/(tabs)/profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 }}>
-        <View>
-          <Crest crest={me.crest} fallbackColor={me.color} size={34} />
-          <View style={{ position: 'absolute', right: -10, bottom: -6 }}>
-            <Medallion level={me.level} progress={me.progress?.overall ?? 1} size={24} />
-          </View>
-        </View>
-        <View style={{ flex: 1, marginLeft: 6 }}>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.displayBold, color: colors.text, fontSize: 13.5 }}>{me.empireName}</Text>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.heading, color: colors.goldLight, fontSize: 9.5, letterSpacing: 1.4, textTransform: 'uppercase' }}>
-            {me.levelTitle}{me.region ? ` · ${me.region.district}` : ''}
-          </Text>
-        </View>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 10, gap: 10 }}>
+      <Pressable onPress={() => router.push('/(tabs)/profile')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+        <Crest crest={me.crest} fallbackColor={me.color} size={24} />
+        {!bare && <Text numberOfLines={1} style={{ flexShrink: 1, fontFamily: fonts.bodyBold, color: colors.text, fontSize: 14.5, letterSpacing: -0.3 }}>{me.empireName}</Text>}
       </Pressable>
-      <Pressable onPress={() => router.push('/treasury')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.chip,
-        borderWidth: 1, borderColor: colors.goldDark, borderRadius: 3, paddingHorizontal: 8, paddingVertical: 5 }}>
+      <Pressable onPress={() => router.push('/treasury')} style={{ flexDirection: 'row', alignItems: 'center', gap: 9, backgroundColor: colors.chip,
+        borderRadius: 999, paddingHorizontal: 11, height: 34 }}>
         {(['gold', 'silver', 'bronze'] as const).map((k) => (
-          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-            <Coin kind={k} size={16} />
-            <Text style={{ fontFamily: fonts.number, fontSize: 13.5, color: colors.text }}>
-              {compact(me.stats[k])}
-            </Text>
+          <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Coin kind={k} size={14} />
+            <Text style={[{ fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text }, typo.num]}>{compact(me.stats[k])}</Text>
           </View>
         ))}
       </Pressable>
-      <Pressable onPress={() => { setUnread(0); router.push('/notifications'); }} hitSlop={10}>
-        <Ionicons name="notifications" size={22} color={colors.gold} />
-        {unread > 0 && (
-          <View style={{ position: 'absolute', right: -5, top: -4, minWidth: 15, height: 15, borderRadius: 8, backgroundColor: colors.gold,
-            alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.bar }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 9, color: colors.onAccent }}>{unread > 9 ? '9+' : unread}</Text>
-          </View>
-        )}
+      <Pressable onPress={() => { setUnread(0); router.push('/notifications'); }} hitSlop={10}
+        style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: colors.chip, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name="notifications-outline" size={17} color={colors.text} />
+        {unread > 0 && <View style={{ position: 'absolute', right: 8, top: 8, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.text, borderWidth: 1.5, borderColor: colors.bg }} />}
       </Pressable>
     </View>
   );
-  if (!translucent) return <View style={{ borderBottomWidth: 1, borderColor: colors.goldDark, backgroundColor: colors.bar }}>{body}</View>;
+  if (!translucent) return <View style={{ backgroundColor: colors.bg }}>{body}</View>;
   return (
-    <BlurView intensity={40} tint={scheme === 'light' ? 'light' : 'dark'} style={{ borderBottomWidth: 1, borderColor: colors.goldDark + 'AA', backgroundColor: colors.bar + '99', overflow: 'hidden' }}>
+    <BlurView intensity={40} tint={scheme === 'light' ? 'light' : 'dark'} style={{ backgroundColor: colors.glass, overflow: 'hidden' }}>
       {body}
     </BlurView>
   );

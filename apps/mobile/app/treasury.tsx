@@ -7,11 +7,11 @@ import { Alert, Pressable, Text, View } from 'react-native';
 import { watchAdForBronze } from '../src/ads';
 import { api } from '../src/api/client';
 import type { Offer, Wallet } from '../src/api/types';
-import { Glow, Coin } from '../src/components/heraldry';
+import { Coin } from '../src/components/heraldry';
 import { compact } from '../src/format';
 import { useAuth } from '../src/state/auth';
-import { colors, fonts, glow } from '../src/theme';
-import { Button, Card, Empty, Input, Loading, Row, Screen, Section, T, Tabs } from '../src/ui';
+import { colors, fonts, typo } from '../src/theme';
+import { BigNumber, Button, Card, Divider, Empty, Eyebrow, Input, ListRow, Loading, Row, Screen, Section, Stat, StatRow, T, Tabs } from '../src/ui';
 
 type Tab = 'vault' | 'cash' | 'offers' | 'history';
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
@@ -105,18 +105,19 @@ export default function Treasury() {
   return (
     <Screen>
       {/* Vault header — always visible */}
-      <Card accent={colors.gold} padding={14}>
-        <Row style={{ justifyContent: 'space-around' }}>
-          {(['gold', 'silver', 'bronze'] as const).map((k) => (
-            <View key={k} style={{ alignItems: 'center', gap: 4 }}>
-              <Glow size={52} color={k === 'gold' ? colors.coinGold : k === 'silver' ? colors.coinSilver : colors.coinBronze}><Coin kind={k} size={52} /></Glow>
-              <Text style={{ fontFamily: fonts.number, fontSize: 26, color: colors.text }}>{compact(w[k])}</Text>
-              {k !== 'bronze' && w.pending[k] ? <T mute size={11}>+{w.pending[k]} pending</T> : <T mute size={11}>{k === 'bronze' ? 'in-app only' : ' '}</T>}
-            </View>
-          ))}
-        </Row>
-        <T dim size={13} style={{ textAlign: 'center' }}>Gold & silver worth {rupees(w.cashValuePaise)} · 1 gold = {rupees(w.rates.goldValuePaise)}, 1 silver = {rupees(w.rates.silverValuePaise)}</T>
-      </Card>
+      <View style={{ gap: 4 }}>
+        <Eyebrow>Cash value</Eyebrow>
+        <BigNumber value={rupees(w.cashValuePaise)} size={72} />
+        <T dim size={13}>1 gold = {rupees(w.rates.goldValuePaise)}  ·  1 silver = {rupees(w.rates.silverValuePaise)}  ·  bronze is in-app only</T>
+      </View>
+      <Divider />
+      <StatRow>
+        {(['gold', 'silver', 'bronze'] as const).map((k) => (
+          <Stat key={k} size={30} value={compact(w[k])} iconNode={<Coin kind={k} size={12} />}
+            label={`${k[0].toUpperCase()}${k.slice(1)}${k !== 'bronze' && w.pending[k] ? ` · +${w.pending[k]} pending` : ''}`} />
+        ))}
+      </StatRow>
+      <Divider />
 
       <Tabs<Tab> value={tab} onChange={setTab} tabs={[
         { key: 'vault', label: 'Vault' }, { key: 'cash', label: 'Cash out' }, { key: 'offers', label: 'Bazaar' }, { key: 'history', label: 'Ledger' },
@@ -124,16 +125,18 @@ export default function Treasury() {
 
       {tab === 'vault' && (
         <>
-          <Card title="How treasure is won">
-            <Row gap={12}><Coin kind="gold" size={30} /><View style={{ flex: 1 }}><T bold>Gold · every Sunday</T>
-              <T dim size={13}>{w.schedule.goldLive ? `Live now! Vanishes in ${until(w.schedule.goldEndsAt!)}.` : `Next gold rush in ${until(w.schedule.nextGoldAt)}.`} March to marked monuments, parks and squares.</T></View></Row>
-            <Row gap={12}><Coin kind="silver" size={30} /><View style={{ flex: 1 }}><T bold>Silver · every two days</T>
-              <T dim size={13}>Current silver refreshes in {until(w.schedule.silverEndsAt)}. Each spot can be collected once per cycle.</T></View></Row>
-            <Row gap={12}><Coin kind="bronze" size={30} /><View style={{ flex: 1 }}><T bold>Bronze · daily, from ads</T>
-              <T dim size={13}>{adsLeft > 0 ? `${adsLeft} of ${w.ads.maxPerDay} left today.` : 'All collected today — back tomorrow.'} Spend it in the Bazaar.</T></View></Row>
-            <Button title={adsLeft > 0 ? `Watch ad · +${w.ads.perAd} bronze` : 'Come back tomorrow'} icon="play-circle" color={colors.gold}
-              disabled={adsLeft <= 0} loading={busy} onPress={watchAd} />
-            <Button title="Find treasure on the War Map" icon="map" variant="outline" onPress={() => router.push('/(tabs)/map')} />
+          <Card title="How treasure is won" padding={20} style={{ gap: 0 }}>
+            <ListRow leading={<Coin kind="gold" size={34} />} title="Gold, every Sunday"
+              subtitle={`${w.schedule.goldLive ? `Live now, ends in ${until(w.schedule.goldEndsAt!)}.` : `Next rush in ${until(w.schedule.nextGoldAt)}.`} At monuments, parks and squares.`} />
+            <ListRow leading={<Coin kind="silver" size={34} />} title="Silver, every two days"
+              subtitle={`Refreshes in ${until(w.schedule.silverEndsAt)}. Each spot once per cycle.`} />
+            <ListRow leading={<Coin kind="bronze" size={34} />} title="Bronze, daily from ads" last
+              subtitle={`${adsLeft > 0 ? `${adsLeft} of ${w.ads.maxPerDay} left today.` : 'All collected today.'} Spend it in the Bazaar.`} />
+            <View style={{ gap: 10, marginTop: 8 }}>
+              <Button title={adsLeft > 0 ? `Watch ad · +${w.ads.perAd} bronze` : 'Come back tomorrow'} icon="play"
+                disabled={adsLeft <= 0} loading={busy} onPress={watchAd} />
+              <Button title="Find treasure on the map" variant="outline" onPress={() => router.push('/(tabs)/map')} />
+            </View>
           </Card>
         </>
       )}
@@ -141,7 +144,7 @@ export default function Treasury() {
       {tab === 'cash' && (
         <>
           {kyc === undefined ? <Loading /> : !kyc || kyc.status !== 'verified' ? (
-            <Card accent={colors.gold} title="Verify your identity">
+            <Card title="Verify your identity">
               <T dim size={13}>
                 {kyc?.status === 'pending' ? 'Your details are being reviewed. This usually takes a day.' :
                   kyc?.status === 'rejected' ? `Verification was declined: ${kyc.note ?? 'please check your details'}.` :
@@ -158,7 +161,7 @@ export default function Treasury() {
               </Row>
               <Row style={{ justifyContent: 'space-between' }}>
                 <T dim>You receive</T>
-                <Text style={{ fontFamily: fonts.number, fontSize: 24, color: colors.gold }}>
+                <Text style={[{ fontFamily: fonts.light, fontSize: 34, letterSpacing: -1, color: colors.text }, typo.num]}>
                   {rupees(cashValue - Math.round(cashValue * w.rates.withholdingPercent / 100))}
                 </Text>
               </Row>
@@ -185,8 +188,8 @@ export default function Treasury() {
                   return (
                     <Card key={o.id} padding={12}>
                       <Row gap={12}>
-                        <View style={{ width: 46, height: 46, borderRadius: 3, borderWidth: 1, borderColor: colors.goldDark, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.inset }}>
-                          <Ionicons name={kind === 'gift_coupon' ? 'gift' : 'pricetag'} size={22} color={colors.gold} />
+                        <View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.chip }}>
+                          <Ionicons name={kind === 'gift_coupon' ? 'gift-outline' : 'pricetag-outline'} size={20} color={colors.text} />
                         </View>
                         <View style={{ flex: 1 }}>
                           <T bold>{o.title}</T>
@@ -194,7 +197,7 @@ export default function Treasury() {
                         </View>
                         <Pressable disabled={soldOut || used} onPress={() => redeem(o)} style={{ alignItems: 'center', opacity: soldOut || used ? 0.4 : 1 }}>
                           <Row gap={4}><Coin kind={o.coin_kind} size={18} /><Text style={{ fontFamily: fonts.number, fontSize: 17, color: colors.text }}>{o.coin_cost}</Text></Row>
-                          <T size={11} color={colors.gold}>{used ? 'Redeemed' : soldOut ? 'Sold out' : 'Redeem'}</T>
+                          <T size={12} dim>{used ? 'Redeemed' : soldOut ? 'Sold out' : 'Redeem'}</T>
                         </Pressable>
                       </Row>
                     </Card>
@@ -203,7 +206,7 @@ export default function Treasury() {
               </View>
             );
           })}
-          <Button title="Royal shop (map themes & frames)" icon="color-palette" variant="outline" onPress={() => router.push('/shop')} />
+          <Button title="Shop map themes and frames" variant="outline" onPress={() => router.push('/shop')} />
         </>
       )}
 
@@ -218,13 +221,13 @@ export default function Treasury() {
                   <T bold>{r.type === 'cash' ? `Cash-out ${rupees(r.value_paise - r.withheld_paise)}` : r.title}</T>
                   <T dim size={12}>{new Date(r.created_at).toLocaleDateString()}{r.coupon_code ? ` · ${r.coupon_code}` : ''}{r.payout_ref ? ` · ref ${r.payout_ref}` : ''}</T>
                 </View>
-                <T size={12} color={['paid', 'issued'].includes(r.status) ? colors.jade : ['rejected', 'failed'].includes(r.status) ? colors.danger : colors.gold}>{r.status.toUpperCase()}</T>
+                <T size={12.5} color={['rejected', 'failed'].includes(r.status) ? colors.danger : ['paid', 'issued'].includes(r.status) ? colors.text : colors.textDim}>{r.status[0].toUpperCase() + r.status.slice(1)}</T>
               </Row>
             </Card>
           ))}
           <Section title="Coin ledger" />
           {w.ledger.map((l, i) => (
-            <Row key={i} gap={10} style={{ paddingVertical: 4, borderBottomWidth: 1, borderColor: colors.border }}>
+            <Row key={i} gap={12} style={{ paddingVertical: 12, borderBottomWidth: 1, borderColor: colors.border }}>
               <Coin kind={l.kind} size={18} />
               <T style={{ flex: 1 }} size={14}>{REASONS[l.reason] ?? l.reason}</T>
               <Text style={{ fontFamily: fonts.number, fontSize: 15, color: l.amount > 0 ? colors.text : colors.textMute }}>{l.amount > 0 ? '+' : ''}{l.amount}</Text>

@@ -19,7 +19,7 @@ export default function Shop() {
   return (
     <Screen>
       <Card accent={colors.gold}>
-        <T>Bronze: <T bold color={colors.bronze}>{compact(me.stats.bronze)}</T></T>
+        <T>Bronze: <T bold>{compact(me.stats.bronze)}</T></T>
         <T dim size={12}>Earn bronze from daily ads, marches, decrees and keeping your territory active.</T>
       </Card>
       {kinds.map((k) => (
@@ -44,7 +44,7 @@ export default function Shop() {
                         onPress={async () => { await api('/me', { method: 'PATCH', body: { mapTheme: i.key } }); refreshMe(); }} />
                     ) : <T color={colors.lime}>Owned</T>
                   ) : (
-                    <Button title={`${i.price_bronze} bronze`} color={colors.bronze} size="sm" onPress={async () => {
+                    <Button title={`${i.price_bronze} bronze`} size="sm" onPress={async () => {
                       try {
                         await api(`/shop/${i.key}/buy`, { body: {} });
                         await refreshMe();

@@ -8,7 +8,7 @@ import { Glow, Crest, Medallion } from '../../src/components/heraldry';
 import { area, compact, duration, km } from '../../src/format';
 import { useAuth } from '../../src/state/auth';
 import { colors, fonts, glow } from '../../src/theme';
-import { Avatar, Button, Card, H1, Progress, Row, Screen, Stat, T } from '../../src/ui';
+import { Avatar, Button, Card, Divider, H1, Progress, Row, Screen, Stat, StatRow, T } from '../../src/ui';
 
 interface Level { level: number; title: string; badge: string; color: string; requires: { xp: number; cells: number; distanceKm: number } }
 
@@ -41,30 +41,32 @@ export default function Ruler() {
     <Screen>
       <View style={{ alignItems: 'center', gap: 8 }}>
         <Pressable onPress={() => router.push('/crest')}>
-          <Glow size={120} strength={0.45}><Crest crest={me.crest} fallbackColor={me.color} size={120} /></Glow>
-          <View style={{ position: 'absolute', right: -6, bottom: 4, backgroundColor: colors.gold, borderRadius: 14, padding: 6 }}>
-            <Ionicons name="hammer" size={14} color="#2A1A05" />
+          <Crest crest={me.crest} fallbackColor={me.color} size={104} />
+          <View style={{ position: 'absolute', right: -8, bottom: 6, backgroundColor: colors.text, borderRadius: 16, width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.bg }}>
+            <Ionicons name="pencil" size={13} color={colors.bg} />
           </View>
         </Pressable>
-        <H1 style={{ textAlign: 'center' }}>{me.empireName}</H1>
+        <H1 size={40} style={{ textAlign: 'center', marginTop: 8 }}>{me.empireName}</H1>
         <Row gap={8}>
           <Pressable onPress={pickAvatar}><Avatar uri={me.avatarUrl} name={me.username} size={30} /></Pressable>
           <T dim>{me.title ? `${me.title} · ` : ''}@{me.username}</T>
         </Row>
-        <Text style={{ fontFamily: fonts.displayBold, color: levels[me.level - 1]?.color ?? colors.gold, letterSpacing: 2 }}>{me.levelBadge} {me.levelTitle.toUpperCase()}</Text>
+        <Text style={{ fontFamily: fonts.bodyMedium, color: colors.textDim, fontSize: 13, letterSpacing: 1.4, textTransform: 'uppercase' }}>{me.levelTitle}</Text>
         {me.region && <T mute size={12}>{me.region.district} · {me.region.state}</T>}
       </View>
 
-      <Row gap={8}>
-        <Stat label="Land" value={compact(me.stats.cellsOwned)} icon="grid" color={me.crest?.primary ?? me.color} />
-        <Stat label="Realm" value={area(me.stats.areaM2)} icon="expand" color={colors.royal} />
-        <Stat label="Glory" value={compact(me.stats.xp)} icon="flash" color={colors.gold} />
-      </Row>
-      <Row gap={8}>
-        <Stat label="Marched" value={km(me.stats.totalDistanceM, 1)} icon="footsteps" color={colors.jade} />
-        <Stat label="Steps" value={compact(me.stats.totalSteps)} icon="walk" color={colors.sapphire} />
-        <Stat label="Afield" value={duration(me.stats.activeTimeS)} icon="time" color={colors.bronze} />
-      </Row>
+      <Divider />
+      <StatRow>
+        <Stat label="Land" value={compact(me.stats.cellsOwned)} />
+        <Stat label="Realm" value={area(me.stats.areaM2)} />
+        <Stat label="Glory" value={compact(me.stats.xp)} />
+      </StatRow>
+      <StatRow>
+        <Stat label="Marched" value={km(me.stats.totalDistanceM, 1)} />
+        <Stat label="Steps" value={compact(me.stats.totalSteps)} />
+        <Stat label="Afield" value={duration(me.stats.activeTimeS)} />
+      </StatRow>
+      <Divider />
 
       <Card title="Dynasty ranks">
         {levels.map((l) => {
@@ -72,13 +74,13 @@ export default function Ruler() {
           const next = me.level + 1 === l.level;
           return (
             <Row key={l.level} gap={12} style={{ opacity: reached || next ? 1 : 0.45 }}>
-              <Medallion progress={reached ? 1 : next ? me.progress?.overall ?? 0 : 0} size={40} color={l.color}>
+              <Medallion progress={reached ? 1 : next ? me.progress?.overall ?? 0 : 0} size={40}>
                 <Text style={{ fontSize: 16 }}>{l.badge}</Text>
               </Medallion>
               <View style={{ flex: 1, gap: 3 }}>
-                <T bold color={reached ? l.color : colors.text}>{l.title}</T>
+                <T bold>{l.title}</T>
                 <T mute size={11}>{compact(l.requires.xp)} glory · {compact(l.requires.cells)} land · {l.requires.distanceKm} km</T>
-                {next && me.progress ? <Progress value={me.progress.overall} color={l.color} height={6} /> : null}
+                {next && me.progress ? <Progress value={me.progress.overall} /> : null}
               </View>
             </Row>
           );
@@ -92,13 +94,13 @@ export default function Ruler() {
         </Row>
       </Card>
 
-      <Button title="Forge crest & name" icon="hammer" onPress={() => router.push('/crest')} />
-      <Button title="Proclaim my empire" icon="megaphone" variant="outline" onPress={() => Share.share({
+      <Button title="Edit crest and name" onPress={() => router.push('/crest')} />
+      <Button title="Share my empire" icon="share-outline" variant="outline" onPress={() => Share.share({
         message: `I rule ${me.stats.cellsOwned} territories (${area(me.stats.areaM2)}) as ${me.levelTitle} of ${me.empireName} on Empire Walk. March out and claim your land!`,
       })} />
-      <Button title="Royal Treasury" icon="wallet" variant="outline" color={colors.goldLight} onPress={() => router.push('/treasury')} />
-      <Button title="Settings & privacy" icon="settings" variant="outline" color={colors.textDim} onPress={() => router.push('/settings')} />
-      <Button title="Abdicate (sign out)" variant="ghost" color={colors.crimson} onPress={signOut} />
+      <Button title="Treasury" icon="wallet-outline" variant="outline" onPress={() => router.push('/treasury')} />
+      <Button title="Settings and privacy" icon="settings-outline" variant="outline" onPress={() => router.push('/settings')} />
+      <Button title="Sign out" variant="ghost" color={colors.crimson} onPress={signOut} />
     </Screen>
   );
 }
