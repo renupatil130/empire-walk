@@ -8,7 +8,7 @@ import { Button, Screen, T } from '../../src/ui';
 function HexLogo() {
   return (
     <View style={{ alignItems: 'center' }}>
-      <Glow size={150} strength={0.5}><Crest crest={{ shield: 'heater', division: 'per-pale', emblem: 'lion', primary: '#8E0E28', secondary: '#1C1C1C', metal: 'gold' }} size={150} /></Glow>
+      <Glow size={150} strength={0.6}><Crest crest={{ shield: 'heater', division: 'per-pale', emblem: 'lion', primary: '#FF6A00', secondary: '#141414', metal: 'gold' }} size={150} /></Glow>
     </View>
   );
 }
@@ -17,7 +17,7 @@ export default function Welcome() {
     <Screen>
       <View style={{ alignItems: 'center', marginTop: 40, gap: 16 }}>
         <HexLogo />
-        <Text style={{ fontFamily: fonts.display, fontSize: 38, color: colors.goldLight, letterSpacing: 2, textAlign: 'center', textShadowColor: '#000', textShadowRadius: 14 }}>Empire{'\n'}Walk</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 38, color: colors.gold, letterSpacing: 2, textAlign: 'center', textShadowColor: colors.gold + '66', textShadowRadius: 18 }}>Empire{'\n'}Walk</Text>
         <Ornament width={200} />
         <T dim size={16} style={{ textAlign: 'center', maxWidth: 300 }}>
           Every step builds your dynasty. March the streets, claim the land, gather treasure and rule your city.

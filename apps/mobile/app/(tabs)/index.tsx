@@ -27,8 +27,8 @@ function until(iso: string) {
 function QuickAction({ icon, label, color, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; color: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-      <LinearGradient colors={[color + '55', '#0B0910']} style={[{ width: 54, height: 54, borderRadius: 4, borderWidth: 1, borderColor: color, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '45deg' }] }, glow(color, 0.3)]}>
-        <Ionicons name={icon} size={22} color={colors.goldLight} style={{ transform: [{ rotate: '-45deg' }] }} />
+      <LinearGradient colors={[color + '55', colors.inset]} style={[{ width: 54, height: 54, borderRadius: 4, borderWidth: 1, borderColor: color, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '45deg' }] }, glow(color, 0.3)]}>
+        <Ionicons name={icon} size={22} color={colors.text} style={{ transform: [{ rotate: '-45deg' }] }} />
       </LinearGradient>
       <Text style={{ fontFamily: fonts.heading, fontSize: 10, color: colors.textDim, letterSpacing: 1, marginTop: 4 }}>{label.toUpperCase()}</Text>
     </Pressable>
@@ -58,7 +58,7 @@ export default function Throne() {
 
   if (!me) return null;
   const p = me.progress;
-  const bannerColor = me.crest?.primary ?? me.color;
+  const bannerColor = colors.gold; // the empire's own colour lives on its crest
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top']}>
@@ -77,7 +77,7 @@ export default function Throne() {
                 <Text style={{ fontFamily: fonts.heading, color: colors.gold, fontSize: 10.5, letterSpacing: 2 }}>
                   {me.levelBadge} {me.levelTitle.toUpperCase()}
                 </Text>
-                <Text numberOfLines={2} style={{ fontFamily: fonts.display, color: colors.text, fontSize: 22, lineHeight: 26, textShadowColor: '#000', textShadowRadius: 10 }}>
+                <Text numberOfLines={2} style={{ fontFamily: fonts.display, color: colors.text, fontSize: 22, lineHeight: 26, textShadowColor: colors.textShadow, textShadowRadius: 10 }}>
                   {me.empireName}
                 </Text>
                 <T dim size={13}>{me.title ? `${me.title} · ` : ''}@{me.username}{me.region ? ` · ${me.region.district}, ${me.region.state}` : ''}</T>
@@ -93,7 +93,7 @@ export default function Throne() {
               <View style={{ gap: 6 }}>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <T dim size={13}>Ascend to {p.next.badge} {p.next.title}</T>
-                  <Text style={{ fontFamily: fonts.number, color: colors.goldLight }}>{Math.round(p.overall * 100)}%</Text>
+                  <Text style={{ fontFamily: fonts.number, color: colors.gold }}>{Math.round(p.overall * 100)}%</Text>
                 </Row>
                 {[['Glory', p.xp, `${compact(me.stats.xp)} / ${compact(p.next.requires.xp)} XP`], ['Land', p.cells, `${me.stats.cellsOwned} / ${p.next.requires.cells}`],
                   ['Marches', p.distance, `${km(me.stats.totalDistanceM, 0)} / ${p.next.requires.distanceKm} km`]].map(([label, v, txt]) => (
@@ -121,14 +121,14 @@ export default function Throne() {
             {(['gold', 'silver', 'bronze'] as const).map((k) => (
               <View key={k} style={{ alignItems: 'center', gap: 4 }}>
                 <Coin kind={k} size={40} />
-                <Text style={{ fontFamily: fonts.number, fontSize: 22, color: k === 'gold' ? colors.goldLight : k === 'silver' ? colors.silver : colors.bronze }}>{compact(me.stats[k])}</Text>
+                <Text style={{ fontFamily: fonts.number, fontSize: 22, color: colors.text }}>{compact(me.stats[k])}</Text>
                 <Text style={{ fontFamily: fonts.heading, fontSize: 9.5, color: colors.textMute, letterSpacing: 1.2 }}>{k.toUpperCase()}</Text>
               </View>
             ))}
           </Row>
           {wallet && (
             <Row style={{ justifyContent: 'space-between', borderTopWidth: 1, borderColor: colors.goldDark, paddingTop: 10 }}>
-              <T size={13} color={wallet.schedule.goldLive ? colors.goldLight : colors.textDim}>
+              <T size={13} color={wallet.schedule.goldLive ? colors.gold : colors.textDim}>
                 {wallet.schedule.goldLive ? `👑 Gold rush! Ends in ${until(wallet.schedule.goldEndsAt!)}` : `Gold rush in ${until(wallet.schedule.nextGoldAt)}`}
               </T>
               <T size={13} dim>Worth ₹{(wallet.cashValuePaise / 100).toFixed(0)}</T>
@@ -137,9 +137,9 @@ export default function Throne() {
         </Card>
 
         <Row gap={4} style={{ paddingVertical: 4 }}>
-          <QuickAction icon="flash" label="Wars" color={colors.crimson} onPress={() => router.push('/battles')} />
+          <QuickAction icon="flash" label="Wars" color="#FF3D00" onPress={() => router.push('/battles')} />
           <QuickAction icon="ribbon" label="Honours" color={colors.royal} onPress={() => router.push('/achievements')} />
-          <QuickAction icon="storefront" label="Bazaar" color={colors.bronze} onPress={() => router.push('/treasury?tab=offers')} />
+          <QuickAction icon="storefront" label="Bazaar" color={colors.gold} onPress={() => router.push('/treasury?tab=offers')} />
           <QuickAction icon="person" label="Ruler" color={colors.sapphire} onPress={() => router.push('/(tabs)/profile')} />
         </Row>
 

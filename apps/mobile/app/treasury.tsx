@@ -109,8 +109,8 @@ export default function Treasury() {
         <Row style={{ justifyContent: 'space-around' }}>
           {(['gold', 'silver', 'bronze'] as const).map((k) => (
             <View key={k} style={{ alignItems: 'center', gap: 4 }}>
-              <Glow size={52} color={k === 'gold' ? colors.gold : k === 'silver' ? colors.silver : colors.bronze}><Coin kind={k} size={52} /></Glow>
-              <Text style={{ fontFamily: fonts.number, fontSize: 24, color: k === 'gold' ? colors.goldLight : k === 'silver' ? colors.silver : colors.bronze }}>{compact(w[k])}</Text>
+              <Glow size={52} color={k === 'gold' ? colors.coinGold : k === 'silver' ? colors.coinSilver : colors.coinBronze}><Coin kind={k} size={52} /></Glow>
+              <Text style={{ fontFamily: fonts.number, fontSize: 26, color: colors.text }}>{compact(w[k])}</Text>
               {k !== 'bronze' && w.pending[k] ? <T mute size={11}>+{w.pending[k]} pending</T> : <T mute size={11}>{k === 'bronze' ? 'in-app only' : ' '}</T>}
             </View>
           ))}
@@ -158,7 +158,7 @@ export default function Treasury() {
               </Row>
               <Row style={{ justifyContent: 'space-between' }}>
                 <T dim>You receive</T>
-                <Text style={{ fontFamily: fonts.number, fontSize: 24, color: colors.goldLight }}>
+                <Text style={{ fontFamily: fonts.number, fontSize: 24, color: colors.gold }}>
                   {rupees(cashValue - Math.round(cashValue * w.rates.withholdingPercent / 100))}
                 </Text>
               </Row>
@@ -185,8 +185,8 @@ export default function Treasury() {
                   return (
                     <Card key={o.id} padding={12}>
                       <Row gap={12}>
-                        <View style={{ width: 46, height: 46, borderRadius: 3, borderWidth: 1, borderColor: colors.goldDark, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0B0910' }}>
-                          <Ionicons name={kind === 'gift_coupon' ? 'gift' : 'pricetag'} size={22} color={colors.goldLight} />
+                        <View style={{ width: 46, height: 46, borderRadius: 3, borderWidth: 1, borderColor: colors.goldDark, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.inset }}>
+                          <Ionicons name={kind === 'gift_coupon' ? 'gift' : 'pricetag'} size={22} color={colors.gold} />
                         </View>
                         <View style={{ flex: 1 }}>
                           <T bold>{o.title}</T>

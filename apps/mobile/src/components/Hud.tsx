@@ -7,7 +7,7 @@ import { api } from '../api/client';
 import { compact } from '../format';
 import { onRealtime } from '../realtime';
 import { useAuth } from '../state/auth';
-import { colors, fonts } from '../theme';
+import { colors, fonts, scheme } from '../theme';
 import { Coin, Crest, Medallion } from './heraldry';
 
 /**
@@ -33,24 +33,24 @@ export function Hud({ translucent }: { translucent?: boolean }) {
         </View>
         <View style={{ flex: 1, marginLeft: 6 }}>
           <Text numberOfLines={1} style={{ fontFamily: fonts.displayBold, color: colors.text, fontSize: 13.5 }}>{me.empireName}</Text>
-          <Text numberOfLines={1} style={{ fontFamily: fonts.heading, color: colors.gold, fontSize: 9.5, letterSpacing: 1.4, textTransform: 'uppercase' }}>
+          <Text numberOfLines={1} style={{ fontFamily: fonts.heading, color: colors.goldLight, fontSize: 9.5, letterSpacing: 1.4, textTransform: 'uppercase' }}>
             {me.levelTitle}{me.region ? ` · ${me.region.district}` : ''}
           </Text>
         </View>
       </Pressable>
-      <Pressable onPress={() => router.push('/treasury')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#0008',
+      <Pressable onPress={() => router.push('/treasury')} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.chip,
         borderWidth: 1, borderColor: colors.goldDark, borderRadius: 3, paddingHorizontal: 8, paddingVertical: 5 }}>
         {(['gold', 'silver', 'bronze'] as const).map((k) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
             <Coin kind={k} size={16} />
-            <Text style={{ fontFamily: fonts.number, fontSize: 13.5, color: k === 'gold' ? colors.goldLight : k === 'silver' ? colors.silver : colors.bronze }}>
+            <Text style={{ fontFamily: fonts.number, fontSize: 13.5, color: colors.text }}>
               {compact(me.stats[k])}
             </Text>
           </View>
         ))}
       </Pressable>
       <Pressable onPress={() => { setUnread(0); router.push('/notifications'); }} hitSlop={10}>
-        <Ionicons name="notifications" size={22} color={colors.goldLight} />
+        <Ionicons name="notifications" size={22} color={colors.gold} />
         {unread > 0 && (
           <View style={{ position: 'absolute', right: -5, top: -4, minWidth: 15, height: 15, borderRadius: 8, backgroundColor: colors.crimson,
             alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.gold }}>
@@ -60,9 +60,9 @@ export function Hud({ translucent }: { translucent?: boolean }) {
       </Pressable>
     </View>
   );
-  if (!translucent) return <View style={{ borderBottomWidth: 1, borderColor: colors.goldDark, backgroundColor: '#0B0810' }}>{body}</View>;
+  if (!translucent) return <View style={{ borderBottomWidth: 1, borderColor: colors.goldDark, backgroundColor: colors.bar }}>{body}</View>;
   return (
-    <BlurView intensity={40} tint="dark" style={{ borderBottomWidth: 1, borderColor: colors.goldDark + 'AA', backgroundColor: '#07060A99', overflow: 'hidden' }}>
+    <BlurView intensity={40} tint={scheme === 'light' ? 'light' : 'dark'} style={{ borderBottomWidth: 1, borderColor: colors.goldDark + 'AA', backgroundColor: colors.bar + '99', overflow: 'hidden' }}>
       {body}
     </BlurView>
   );

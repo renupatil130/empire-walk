@@ -29,7 +29,7 @@ export default function Forge() {
   const Choices = <K extends string>({ keys, value, onPick, render }: { keys: K[]; value?: K; onPick: (k: K) => void; render: (k: K) => CrestSpec }) => (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
       {keys.map((k) => (
-        <Pressable key={k} onPress={() => onPick(k)} style={{ padding: 6, borderRadius: 3, borderWidth: 1, borderColor: value === k ? colors.goldLight : colors.border, backgroundColor: value === k ? '#2A2010' : '#0B0910' }}>
+        <Pressable key={k} onPress={() => onPick(k)} style={{ padding: 6, borderRadius: 3, borderWidth: 1, borderColor: value === k ? colors.goldLight : colors.border, backgroundColor: value === k ? colors.selected : colors.inset }}>
           <Crest crest={render(k)} size={42} />
         </Pressable>
       ))}

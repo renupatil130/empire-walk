@@ -16,11 +16,11 @@ import { colors, fonts, glow, goldGradient, panelGradient, radius, space } from 
 export function Backdrop() {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <LinearGradient colors={['#1A1024', '#0B0810', colors.bg]} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={colors.backdrop as any} style={StyleSheet.absoluteFill} />
       <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
         <Defs>
           <Pattern id="hexbg" width="56" height="48" patternUnits="userSpaceOnUse">
-            <Path d="M14 0 H42 L56 24 L42 48 H14 L0 24 Z" fill="none" stroke={colors.gold} strokeOpacity={0.045} strokeWidth={1} />
+            <Path d="M14 0 H42 L56 24 L42 48 H14 L0 24 Z" fill="none" stroke={colors.gold} strokeOpacity={colors.lattice} strokeWidth={1} />
           </Pattern>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#hexbg)" />
@@ -44,7 +44,7 @@ export function Screen({ children, scroll = true, padded = true, style }: { chil
 export function H1({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
   return (
     <Text style={[{ fontFamily: fonts.display, color: colors.text, fontSize: 24, letterSpacing: 0.5,
-      textShadowColor: '#000', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } }, style]}>{children}</Text>
+      textShadowColor: colors.textShadow, textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } }, style]}>{children}</Text>
   );
 }
 
@@ -118,10 +118,10 @@ export function Card({ children, accent, style, onPress, title, padding = space(
 }) {
   const [size, onLayout] = useSize();
   const body = (
-    <View style={[{ marginTop: title ? 12 : 0 }, accent ? glow(accent, 0.18) : null]}>
+    <View style={[{ marginTop: title ? 12 : 0 }, glow(accent ?? colors.gold, accent ? colors.panelGlow + 0.06 : colors.panelGlow)]}>
       <View onLayout={onLayout}>
         <LinearGradient colors={panelGradient as any} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }}
-          style={[{ padding, gap: space(2.5), paddingTop: title ? padding + 8 : padding, borderRadius: 4 }, style]}>
+          style={[{ padding, gap: space(2.5), paddingTop: title ? padding + 8 : padding, borderRadius: 6 }, style]}>
           {children}
         </LinearGradient>
         <GiltFrame w={size.w} h={size.h} accent={accent} />
@@ -133,7 +133,8 @@ export function Card({ children, accent, style, onPress, title, padding = space(
 }
 
 /** A crimson ribbon banner carrying a title. */
-export function Ribbon({ text, color = colors.crimson }: { text: string; color?: string }) {
+export function Ribbon({ text, color }: { text: string; color?: string }) {
+  const c = color ?? colors.gold;
   const [size, onLayout] = useSize();
   const uid = 'rb' + useId().replace(/[^a-zA-Z0-9]/g, '');
   return (
@@ -142,13 +143,13 @@ export function Ribbon({ text, color = colors.crimson }: { text: string; color?:
         <Svg width={size.w} height={size.h} style={StyleSheet.absoluteFill}>
           <Defs>
             <SvgGradient id={uid} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={color} /><Stop offset="1" stopColor={colors.crimsonDeep} />
+              <Stop offset="0" stopColor={lighten(c, 0.2)} /><Stop offset="1" stopColor={darken(c, 0.15)} />
             </SvgGradient>
           </Defs>
-          <Path d={`M0 0 H${size.w} L${size.w - 12} ${size.h / 2} L${size.w} ${size.h} H0 L12 ${size.h / 2} Z`} fill={`url(#${uid})`} stroke={colors.gold} strokeWidth={1} />
+          <Path d={`M0 0 H${size.w} L${size.w - 12} ${size.h / 2} L${size.w} ${size.h} H0 L12 ${size.h / 2} Z`} fill={`url(#${uid})`} stroke={lighten(c, 0.4)} strokeWidth={1} />
         </Svg>
       )}
-      <Text style={{ fontFamily: fonts.displayBold, fontSize: 11, letterSpacing: 2, color: colors.goldLight, textTransform: 'uppercase' }}>{text}</Text>
+      <Text style={{ fontFamily: fonts.displayBold, fontSize: 11, letterSpacing: 2, color: colors.onAccent, textTransform: 'uppercase' }}>{text}</Text>
     </View>
   );
 }
@@ -171,8 +172,8 @@ export function Button({ title, onPress, color = colors.gold, variant = 'solid',
 }) {
   const [s, onLayout] = useSize();
   const isGold = color === colors.gold;
-  const fill = variant === 'solid' ? (isGold ? [...goldGradient] : [lighten(color), color, darken(color)]) : ['#0B0910CC', '#0B0910CC'];
-  const fg = variant === 'solid' ? (isGold ? '#2A1A05' : colors.text) : color;
+  const fill = variant === 'solid' ? (isGold ? [...goldGradient] : [lighten(color), color, darken(color)]) : [colors.inset + 'CC', colors.inset + 'CC'];
+  const fg = variant === 'solid' ? (isGold ? colors.onAccent : '#FFFFFF') : color;
   const pad = size === 'sm' ? 8 : size === 'lg' ? 17 : 12;
   return (
     <Pressable onPress={onPress} disabled={disabled || loading}
@@ -197,7 +198,7 @@ export function Input(props: TextInputProps & { label?: string }) {
       <TextInput
         placeholderTextColor={colors.textMute}
         {...props}
-        style={[{ backgroundColor: '#0A080E', borderWidth: 1, borderColor: colors.goldDark, borderRadius: radius.sm,
+        style={[{ backgroundColor: colors.inset, borderWidth: 1, borderColor: colors.goldDark, borderRadius: radius.sm,
           paddingHorizontal: 14, paddingVertical: 12, color: colors.text, fontFamily: fonts.bodyMedium, fontSize: 16 }, props.style]}
       />
     </View>
@@ -209,7 +210,7 @@ export function Stat({ label, value, color = colors.gold, icon, iconNode }: {
   label: string; value: string; color?: string; icon?: keyof typeof Ionicons.glyphMap; iconNode?: React.ReactNode;
 }) {
   return (
-    <View style={{ flex: 1, minWidth: 92, backgroundColor: '#0B0910', borderRadius: radius.sm, paddingVertical: 10, paddingHorizontal: 10,
+    <View style={{ flex: 1, minWidth: 92, backgroundColor: colors.inset, borderRadius: radius.sm, paddingVertical: 10, paddingHorizontal: 10,
       borderWidth: 1, borderColor: colors.goldDark, borderTopColor: color, borderTopWidth: 2, gap: 2 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
         {iconNode ?? (icon ? <Ionicons name={icon} size={13} color={color} /> : null)}
@@ -223,7 +224,7 @@ export function Stat({ label, value, color = colors.gold, icon, iconNode }: {
 export function Progress({ value, color = colors.gold, height = 8 }: { value: number; color?: string; height?: number }) {
   const v = Math.max(0.02, Math.min(1, value));
   return (
-    <View style={{ height, backgroundColor: '#0A080E', borderRadius: 2, borderWidth: 1, borderColor: colors.goldDark, overflow: 'hidden' }}>
+    <View style={{ height, backgroundColor: colors.inset, borderRadius: height, borderWidth: 1, borderColor: colors.goldDark, overflow: 'hidden' }}>
       <LinearGradient colors={[lighten(color), color, darken(color)]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={{ width: `${v * 100}%`, height: '100%' }} />
     </View>
   );
@@ -231,7 +232,7 @@ export function Progress({ value, color = colors.gold, height = 8 }: { value: nu
 
 export function Avatar({ uri, name, color = colors.gold, size = 44 }: { uri?: string | null; name: string; color?: string; size?: number }) {
   return (
-    <LinearGradient colors={[...goldGradient]} style={{ width: size, height: size, borderRadius: size / 2, padding: 2 }}>
+    <LinearGradient colors={[...goldGradient] as any} style={{ width: size, height: size, borderRadius: size / 2, padding: 2 }}>
       <View style={{ flex: 1, borderRadius: size / 2, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1.5, borderColor: color }}>
         {uri ? <Image source={{ uri }} style={{ width: size, height: size }} /> :
           <Text style={{ fontFamily: fonts.display, color: colors.goldLight, fontSize: size * 0.4 }}>{name.slice(0, 1).toUpperCase()}</Text>}
@@ -245,7 +246,7 @@ export function Pill({ label, color = colors.gold, active, onPress }: { label: s
   return (
     <Pressable onPress={onPress} style={{
       paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderRadius: 3,
-      borderColor: active ? color : colors.border, backgroundColor: active ? color + '26' : '#0B0910',
+      borderColor: active ? color : colors.border, backgroundColor: active ? color + '26' : colors.inset,
     }}>
       <Text style={{ fontFamily: active ? fonts.displayBold : fonts.heading, fontSize: 10.5, letterSpacing: 1, color: active ? color : colors.textDim, textTransform: 'uppercase' }}>{label}</Text>
     </Pressable>

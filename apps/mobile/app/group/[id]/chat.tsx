@@ -93,7 +93,7 @@ export default function WarCouncil() {
     if (m.kind === 'system') {
       return (
         <View style={{ alignItems: 'center', marginVertical: 8 }}>
-          <View style={{ paddingHorizontal: 14, paddingVertical: 6, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.goldDark, backgroundColor: '#1A1220' }}>
+          <View style={{ paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, borderWidth: 1, borderColor: colors.goldDark, backgroundColor: colors.systemBanner }}>
             <Text style={{ fontFamily: fonts.heading, fontSize: 12, color: colors.goldLight, textAlign: 'center', letterSpacing: 0.4 }}>{m.body}</Text>
           </View>
           <T mute size={10}>{time(m.createdAt)}</T>
@@ -107,13 +107,13 @@ export default function WarCouncil() {
         <View style={{ maxWidth: '78%', gap: 3 }}>
           {!mine && <Text style={{ fontFamily: fonts.bodyBold, fontSize: 12, color: m.user?.color ?? colors.textDim }}>{m.user?.empireName}</Text>}
           <View style={{
-            backgroundColor: m.kind === 'rally' ? '#3A0E1A' : mine ? '#2A2010' : colors.surface, borderWidth: 1,
-            borderColor: m.kind === 'rally' ? colors.crimson : mine ? colors.goldDeep : colors.border, paddingHorizontal: 12, paddingVertical: 8,
-            borderRadius: 4, borderBottomRightRadius: mine ? 0 : 4, borderBottomLeftRadius: mine ? 4 : 0,
+            backgroundColor: m.kind === 'rally' ? colors.rallyBg : mine ? colors.mineBubble : colors.surface, borderWidth: 1,
+            borderColor: m.kind === 'rally' ? colors.gold : mine ? colors.goldDeep : colors.border, paddingHorizontal: 12, paddingVertical: 8,
+            borderRadius: 14, borderBottomRightRadius: mine ? 2 : 14, borderBottomLeftRadius: mine ? 14 : 2,
           }}>
             {m.kind === 'rally' && (
               <Row gap={6} style={{ marginBottom: 4 }}>
-                <Ionicons name="flag" size={14} color={colors.crimson} />
+                <Ionicons name="flag" size={14} color={colors.gold} />
                 <Text style={{ fontFamily: fonts.displayBold, fontSize: 11, color: colors.goldLight, letterSpacing: 1 }}>RALLY POINT</Text>
               </Row>
             )}
@@ -147,19 +147,19 @@ export default function WarCouncil() {
         ListEmptyComponent={<T dim style={{ textAlign: 'center', marginTop: 40 }}>Plan your next conquest. Everyone in the alliance sees this council.</T>}
       />
       {rally && (
-        <Row gap={6} style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#3A0E1A', borderTopWidth: 1, borderColor: colors.crimson }}>
-          <Ionicons name="flag" size={14} color={colors.goldLight} />
+        <Row gap={6} style={{ paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.rallyBg, borderTopWidth: 1, borderColor: colors.gold }}>
+          <Ionicons name="flag" size={14} color={colors.gold} />
           <T size={12} style={{ flex: 1 }}>Rally point set at your location. Your message becomes its name. Pick a public place.</T>
         </Row>
       )}
-      <Row gap={8} style={{ padding: 10, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderColor: colors.goldDark, backgroundColor: '#0B0810' }}>
-        <Pressable onPress={pinRally} style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 3, borderColor: rally ? colors.crimson : colors.goldDark }}>
-          <Ionicons name="flag" size={18} color={rally ? colors.crimson : colors.gold} />
+      <Row gap={8} style={{ padding: 10, paddingBottom: Math.max(insets.bottom, 10), borderTopWidth: 1, borderColor: colors.goldDark, backgroundColor: colors.bar }}>
+        <Pressable onPress={pinRally} style={{ width: 42, height: 42, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 10, borderColor: rally ? colors.gold : colors.goldDark, backgroundColor: rally ? colors.rallyBg : 'transparent' }}>
+          <Ionicons name="flag" size={18} color={colors.gold} />
         </Pressable>
         <TextInput
           value={text} onChangeText={setText} placeholder={rally ? 'Name the rally point…' : 'Speak to your alliance…'} placeholderTextColor={colors.textMute}
           multiline maxLength={1000}
-          style={{ flex: 1, minHeight: 42, maxHeight: 110, color: colors.text, fontFamily: fonts.bodyMedium, fontSize: 15, backgroundColor: '#0A080E',
+          style={{ flex: 1, minHeight: 42, maxHeight: 110, color: colors.text, fontFamily: fonts.bodyMedium, fontSize: 15, backgroundColor: colors.inset,
             borderWidth: 1, borderColor: colors.goldDark, borderRadius: 3, paddingHorizontal: 12, paddingVertical: 10 }}
         />
         <Button title="Send" size="sm" onPress={send} loading={sending} disabled={!text.trim()} />

@@ -10,7 +10,7 @@ import { colors, fonts, glow } from '../../src/theme';
 import { Card, Empty, H1, Loading, Pill, Row, Screen, T, Tabs } from '../../src/ui';
 
 type Board = '5k' | 'district' | 'state' | 'national';
-const MEDAL = [colors.goldLight, '#D6DCE6', '#D08A4E'];
+const MEDAL = ['#FFB020', '#B9C2D0', '#D08A4E'];
 
 const fiveK = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
@@ -79,7 +79,7 @@ export default function HallOfFame() {
               <Pressable key={r.id} onPress={() => router.push(`/user/${r.id}`)} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
                 <Glow size={i === 0 ? 62 : 50} color={MEDAL[i]} strength={i === 0 ? 0.6 : 0.35}><Crest crest={r.crest} fallbackColor={r.color} size={i === 0 ? 62 : 50} /></Glow>
                 <T bold numberOfLines={1} size={13}>{r.title}</T>
-                <LinearGradient colors={[MEDAL[i] + '55', '#0B0910']} style={{ width: '100%', height: h, borderWidth: 1, borderColor: MEDAL[i], borderRadius: 3, alignItems: 'center', paddingTop: 10, gap: 4 }}>
+                <LinearGradient colors={[MEDAL[i] + '55', colors.inset]} style={{ width: '100%', height: h, borderWidth: 1, borderColor: MEDAL[i], borderRadius: 3, alignItems: 'center', paddingTop: 10, gap: 4 }}>
                   <Text style={{ fontFamily: fonts.number, fontSize: 30, color: MEDAL[i] }}>{i + 1}</Text>
                   <Text style={{ fontFamily: fonts.number, fontSize: 16, color: colors.text }}>{fmt(r.value)}</Text>
                 </LinearGradient>

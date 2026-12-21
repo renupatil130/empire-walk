@@ -171,7 +171,7 @@ export function Coin({ kind, size = 22 }: { kind: CoinKind; size?: number }) {
 }
 
 export function CoinCount({ kind, value, size = 18 }: { kind: CoinKind; value: string | number; size?: number }) {
-  const tint = kind === 'gold' ? colors.goldLight : kind === 'silver' ? colors.silver : colors.bronze;
+  const tint = colors.text;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <Coin kind={kind} size={size} />

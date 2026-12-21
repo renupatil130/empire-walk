@@ -174,7 +174,7 @@ export async function startSession(source: 'manual' | 'auto' = 'manual') {
       foregroundService: {
         notificationTitle: 'Empire Walk is tracking',
         notificationBody: 'Your route is expanding your empire.',
-        notificationColor: '#00F0FF',
+        notificationColor: '#FF6A00',
       },
     });
     flushTimer = setInterval(() => flush(s.id).catch(() => {}), 15_000);

@@ -7,16 +7,15 @@ import Constants from 'expo-constants';
 import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import * as SystemUI from 'expo-system-ui';
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../src/state/auth';
+import { ThemeProvider } from '../src/state/theme';
 import { restoreSession } from '../src/tracker';
 import { colors, fonts } from '../src/theme';
 import { Loading } from '../src/ui';
 
-SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
 Mapbox.setAccessToken((Constants.expoConfig?.extra as any)?.mapboxToken ?? '');
 
 function Gate() {
@@ -78,10 +77,16 @@ export default function RootLayout() {
   if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
   return (
     <SafeAreaProvider>
-      <StatusBar style="light" />
-      <AuthProvider>
-        <Gate />
-      </AuthProvider>
+      <ThemeProvider>
+        {(scheme) => (
+          <React.Fragment key={scheme}>
+            <StatusBar style={scheme === 'light' ? 'dark' : 'light'} />
+            <AuthProvider>
+              <Gate />
+            </AuthProvider>
+          </React.Fragment>
+        )}
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Alert, Switch, View } from 'react-native';
 import { api } from '../src/api/client';
 import { useAuth } from '../src/state/auth';
+import { ThemePref, useTheme } from '../src/state/theme';
 import { colors } from '../src/theme';
 import { Button, Card, H2, Input, Pill, Row, Screen, T } from '../src/ui';
 
@@ -17,6 +18,7 @@ function Toggle({ label, hint, value, onChange }: { label: string; hint: string;
 
 export default function Settings() {
   const { me, refreshMe, signOut } = useAuth();
+  const { pref, setPref } = useTheme();
   const [empireName, setEmpireName] = useState(me?.empireName ?? '');
   const [bio, setBio] = useState(me?.bio ?? '');
   const [weight, setWeight] = useState(String(me?.weightKg ?? 70));
@@ -34,6 +36,15 @@ export default function Settings() {
 
   return (
     <Screen>
+      <Card title="Appearance">
+        <T dim size={13}>Light: neon orange on beige-white. Dark: neon orange on black.</T>
+        <Row gap={8}>
+          {([['system', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']] as [ThemePref, string][]).map(([k, label]) => (
+            <Pill key={k} label={label} active={pref === k} onPress={() => setPref(k)} />
+          ))}
+        </Row>
+      </Card>
+
       <Card>
         <H2>Profile</H2>
         <Input label="Empire name" value={empireName} onChangeText={setEmpireName} maxLength={40} />

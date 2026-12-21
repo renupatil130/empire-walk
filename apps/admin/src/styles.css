@@ -1,13 +1,13 @@
 :root {
-  --bg: #07060a;
-  --surface-1: #16111d;
-  --surface-2: #211a2b;
-  --border: #3a2f45;
-  --text-primary: #f2f3ff;
-  --text-secondary: #9a9cc0;
+  --bg: #070707;
+  --surface-1: #141210;
+  --surface-2: #201a15;
+  --border: #33291f;
+  --text-primary: #fff4e6;
+  --text-secondary: #c9bbaa;
   --text-mute: #5e6088;
-  --accent: #e8c170;
-  --magenta: #c2263f;
+  --accent: #ff6a00;
+  --magenta: #e8263d;
   --gold: #ffb800;
   --series-1: #338ced;
   --good: #2fb36a;
@@ -16,13 +16,13 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: #f4ead5; font-family: 'Rajdhani', system-ui, sans-serif; font-size: 15px; }
+body { margin: 0; background: var(--bg); color: var(--text-primary); font-family: 'Rajdhani', system-ui, sans-serif; font-size: 15px; }
 h1, h2, .brand { font-family: Cinzel, serif; letter-spacing: 0.06em; }
 h1 { font-size: 20px; margin: 0 0 16px; }
 h2 { font-size: 13px; text-transform: uppercase; color: var(--text-secondary); margin: 0 0 12px; }
 a { color: var(--accent); }
 .layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
-.nav { background: #0b0b18; border-right: 1px solid var(--border); padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+.nav { background: var(--nav-bg, #0b0a09); border-right: 1px solid var(--border); padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
 .nav .brand { color: var(--accent); font-size: 14px; padding: 0 10px 18px; }
 .nav button { all: unset; cursor: pointer; padding: 9px 12px; border-radius: 8px; color: var(--text-secondary); display: flex; justify-content: space-between; }
 .nav button:hover { background: var(--surface-1); color: var(--text-primary); }
@@ -57,3 +57,16 @@ textarea { width: 100%; min-height: 100px; font-family: ui-monospace, monospace;
 .login { max-width: 360px; margin: 15vh auto; display: grid; gap: 12px; }
 
 td:last-child .row { flex-wrap: nowrap; }
+
+/* Light mode: beige white & neon orange */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fbf6ee; --surface-1: #ffffff; --surface-2: #fff1e3; --border: #eadcc8;
+    --text-primary: #1f1811; --text-secondary: #6b5d4f; --text-mute: #a09383;
+    --accent: #ff5f00; --nav-bg: #ffffff; color-scheme: light;
+  }
+  .btn.solid { color: #fff; }
+  .chart-tip { background: #fff; }
+  tr:hover td { background: #ff5f000a; }
+}
+.btn.solid { color: #140800; }
