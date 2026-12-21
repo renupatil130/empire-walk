@@ -57,6 +57,7 @@ afterAll(async () => {
   await pool.query(`DELETE FROM users WHERE id = ANY($1)`, [ids]);
   await pool.query(`DELETE FROM coin_spots WHERE name LIKE $1`, [`%${sfx}%`]);
   await pool.query(`DELETE FROM partners WHERE name LIKE $1`, [`%${sfx}%`]);
+  await pool.query(`DELETE FROM offers WHERE id IN (SELECT offer_id FROM coupon_codes WHERE code LIKE $1)`, [`%${sfx}%`]);
   await app.close();
   await pool.end();
 });

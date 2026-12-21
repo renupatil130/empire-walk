@@ -56,14 +56,14 @@ export default function Ruler() {
       </View>
 
       <Row gap={8}>
-        <Stat label="Territories" value={compact(me.stats.cellsOwned)} icon="grid" color={me.crest?.primary ?? me.color} />
+        <Stat label="Land" value={compact(me.stats.cellsOwned)} icon="grid" color={me.crest?.primary ?? me.color} />
         <Stat label="Realm" value={area(me.stats.areaM2)} icon="expand" color={colors.royal} />
         <Stat label="Glory" value={compact(me.stats.xp)} icon="flash" color={colors.gold} />
       </Row>
       <Row gap={8}>
         <Stat label="Marched" value={km(me.stats.totalDistanceM, 1)} icon="footsteps" color={colors.jade} />
         <Stat label="Steps" value={compact(me.stats.totalSteps)} icon="walk" color={colors.sapphire} />
-        <Stat label="In the field" value={duration(me.stats.activeTimeS)} icon="time" color={colors.bronze} />
+        <Stat label="Afield" value={duration(me.stats.activeTimeS)} icon="time" color={colors.bronze} />
       </Row>
 
       <Card title="Dynasty ranks">

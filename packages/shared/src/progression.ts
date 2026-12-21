@@ -10,15 +10,15 @@ export interface EmpireLevel {
 }
 
 export const EMPIRE_LEVELS: EmpireLevel[] = [
-  { level: 1, key: 'village_founder', title: 'Village Founder', badge: '🏕️', color: '#7CFFCB',
+  { level: 1, key: 'village_founder', title: 'Village Founder', badge: '🏕️', color: '#8DBF7A',
     requires: { xp: 0, cells: 0, distanceKm: 0 } },
-  { level: 2, key: 'territory_explorer', title: 'Territory Explorer', badge: '🧭', color: '#00F0FF',
+  { level: 2, key: 'territory_explorer', title: 'Territory Explorer', badge: '🧭', color: '#5FA8D3',
     requires: { xp: 2_000, cells: 75, distanceKm: 15 } },
-  { level: 3, key: 'kingdom_builder', title: 'Kingdom Builder', badge: '🏰', color: '#9D4EDD',
+  { level: 3, key: 'kingdom_builder', title: 'Kingdom Builder', badge: '🏰', color: '#9B6BD6',
     requires: { xp: 12_000, cells: 500, distanceKm: 100 } },
-  { level: 4, key: 'empire_ruler', title: 'Empire Ruler', badge: '👑', color: '#FF2E88',
+  { level: 4, key: 'empire_ruler', title: 'Empire Ruler', badge: '👑', color: '#D8324E',
     requires: { xp: 45_000, cells: 2_000, distanceKm: 400 } },
-  { level: 5, key: 'legendary_emperor', title: 'Legendary Emperor', badge: '🐉', color: '#FFB800',
+  { level: 5, key: 'legendary_emperor', title: 'Legendary Emperor', badge: '🐉', color: '#E8C170',
     requires: { xp: 150_000, cells: 7_500, distanceKm: 1_200 } },
 ];
 
