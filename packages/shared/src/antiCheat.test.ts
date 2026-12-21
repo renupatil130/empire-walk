@@ -64,3 +64,17 @@ describe('progression', () => {
     expect(p?.overall).toBeCloseTo(0.5);
   });
 });
+
+describe('fastestSplitS', () => {
+  it('finds the fastest 5 km inside a longer run', async () => {
+    const { fastestSplitS } = await import('./antiCheat');
+    // 2 km warm-up walk, then 6 km run at 3.33 m/s (5:00/km) → 5 km in ~1500 s.
+    const pts = simulateTrack({ start: PUNE, legs: [{ bearing: 0, meters: 2000 }], speedMps: 1.4, realistic: false, intervalS: 3, startTime: 0 });
+    const run = simulateTrack({ start: { lat: pts[pts.length - 1].lat, lng: pts[pts.length - 1].lng }, legs: [{ bearing: 0, meters: 6000 }], speedMps: 3.333, realistic: false, intervalS: 3, startTime: pts[pts.length - 1].t });
+    const a = analyzeTrack([...pts, ...run.slice(1)], { reportedSteps: 7000, now: Date.now() + 1e12 });
+    const s = fastestSplitS(a.validSegments);
+    expect(s).toBeGreaterThan(1480);
+    expect(s).toBeLessThan(1520);
+    expect(fastestSplitS(a.validSegments, 50_000)).toBeNull();
+  });
+});

@@ -5,6 +5,8 @@ import { Db, one, pool, q, tx } from '../db';
 import { bad, conflict, forbidden, notFound, parse, userId, uuid } from '../http';
 import { notify } from '../services/notify';
 import { periodKey } from '../services/progress';
+import { moveCoins } from '../services/wallet';
+import { postSystemMessage } from '../services/chat';
 
 const periodInterval = { week: '7 days', month: '30 days' } as const;
 
@@ -66,7 +68,10 @@ export async function gameRoutes(app: FastifyInstance) {
         ? await one(`UPDATE battles SET status = 'active', starts_at = now(), ends_at = now() + ($2 || ' days')::interval WHERE id = $1 RETURNING *`, [id, String(days)], c)
         : await one(`UPDATE battles SET status = 'declined' WHERE id = $1 RETURNING *`, [id], c);
       const members = await q(`SELECT user_id FROM group_members WHERE group_id = ANY($1)`, [[b.group_a, b.group_b]], c);
-      if (accept) for (const m of members) await notify(m.user_id, 'battle_start', '⚔️ Battle has begun', b.title, { battleId: id }, c);
+      if (accept) {
+        for (const m of members) await notify(m.user_id, 'battle_start', '⚔️ Battle has begun', b.title, { battleId: id }, c);
+        for (const gid of [b.group_a, b.group_b]) await postSystemMessage(c, gid, `⚔️ War declared: ${b.title}. March out and claim new land!`, { battleId: id });
+      }
       return r;
     });
   });
@@ -167,7 +172,7 @@ export async function gameRoutes(app: FastifyInstance) {
   app.get('/shop', async (req) => {
     const me = req.user?.id ?? null;
     return q(`SELECT i.*, EXISTS (SELECT 1 FROM user_items u WHERE u.item_key = i.key AND u.user_id = $1) AS owned
-                FROM shop_items i ORDER BY price_coins`, [me]);
+                FROM shop_items i ORDER BY price_bronze`, [me]);
   });
 
   app.post('/shop/:key/buy', async (req) => {
@@ -176,13 +181,12 @@ export async function gameRoutes(app: FastifyInstance) {
     return tx(async (c) => {
       const item = await one(`SELECT * FROM shop_items WHERE key = $1`, [key], c);
       if (!item) throw notFound('Item not found');
-      const u = await one(`SELECT coins, level FROM users WHERE id = $1 FOR UPDATE`, [me], c);
+      const u = await one(`SELECT level FROM users WHERE id = $1 FOR UPDATE`, [me], c);
       if (u.level < item.min_level) throw bad(`Reach level ${item.min_level} to unlock this`);
-      if (Number(u.coins) < item.price_coins) throw bad('Not enough empire coins');
       const ins = await q(`INSERT INTO user_items (user_id, item_key) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING item_key`, [me, key], c);
       if (!ins.length) throw conflict('You already own this');
-      await q(`UPDATE users SET coins = coins - $2 WHERE id = $1`, [me, item.price_coins], c);
-      return { purchased: key, coins: Number(u.coins) - item.price_coins };
+      const bronze = await moveCoins(c, me, 'bronze', -item.price_bronze, 'shop', { type: 'shop_item', id: key });
+      return { purchased: key, bronze };
     });
   });
 
@@ -190,14 +194,14 @@ export async function gameRoutes(app: FastifyInstance) {
   app.post('/reports', { config: { rateLimit: { max: 10, timeWindow: '1 hour' } } }, async (req) => {
     const b = parse(z.object({
       kind: z.enum(['report', 'complaint']).default('report'),
-      targetUserId: uuid.optional(), targetGroupId: uuid.optional(), targetPostId: uuid.optional(),
+      targetUserId: uuid.optional(), targetGroupId: uuid.optional(), targetPostId: uuid.optional(), targetMessageId: uuid.optional(),
       reason: z.enum(['cheating', 'harassment', 'inappropriate', 'spam', 'unsafe_location', 'privacy', 'bug', 'other']),
       details: z.string().max(2000).optional(),
     }), req.body);
     const r = await one(
-      `INSERT INTO reports (kind, reporter_id, target_user_id, target_group_id, target_post_id, reason, details)
-       VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
-      [b.kind, userId(req), b.targetUserId ?? null, b.targetGroupId ?? null, b.targetPostId ?? null, b.reason, b.details ?? null]);
+      `INSERT INTO reports (kind, reporter_id, target_user_id, target_group_id, target_post_id, target_message_id, reason, details)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+      [b.kind, userId(req), b.targetUserId ?? null, b.targetGroupId ?? null, b.targetPostId ?? null, b.targetMessageId ?? null, b.reason, b.details ?? null]);
     return { id: r.id, received: true };
   });
 }

@@ -2,6 +2,7 @@ import { levelFor } from '@empire/shared';
 import type { PoolClient } from 'pg';
 import { one, q } from '../db';
 import { notify } from './notify';
+import { moveCoins } from './wallet';
 
 export const GAME_TZ = process.env.GAME_TIMEZONE ?? 'Asia/Kolkata';
 
@@ -112,12 +113,13 @@ export async function advanceChallenges(c: PoolClient, userId: string, groupId: 
         await q(`UPDATE groups SET xp = xp + $2 WHERE id = $1`, [subject, ch.reward_xp], c);
         const members = await q(`SELECT user_id FROM group_members WHERE group_id = $1`, [subject], c);
         for (const m of members) {
-          await q(`UPDATE users SET coins = coins + $2 WHERE id = $1`, [m.user_id, ch.reward_coins], c);
-          await notify(m.user_id, 'challenge_complete', 'Group challenge complete!', `${ch.title}: +${ch.reward_coins} coins each`, { challengeId: ch.id }, c);
+          await moveCoins(c, m.user_id, 'bronze', ch.reward_coins, 'challenge', { type: 'challenge', id: ch.id });
+          await notify(m.user_id, 'challenge_complete', 'Group challenge complete!', `${ch.title}: +${ch.reward_coins} bronze each`, { challengeId: ch.id }, c);
         }
       } else {
-        await q(`UPDATE users SET xp = xp + $2, coins = coins + $3 WHERE id = $1`, [userId, ch.reward_xp, ch.reward_coins], c);
-        await notify(userId, 'challenge_complete', 'Challenge complete!', `${ch.title}: +${ch.reward_xp} XP, +${ch.reward_coins} coins`, { challengeId: ch.id }, c);
+        await q(`UPDATE users SET xp = xp + $2 WHERE id = $1`, [userId, ch.reward_xp], c);
+        await moveCoins(c, userId, 'bronze', ch.reward_coins, 'challenge', { type: 'challenge', id: ch.id });
+        await notify(userId, 'challenge_complete', 'Challenge complete!', `${ch.title}: +${ch.reward_xp} XP, +${ch.reward_coins} bronze`, { challengeId: ch.id }, c);
         if (ch.reward_badge) await grantAchievement(c, userId, ch.reward_badge);
       }
     }

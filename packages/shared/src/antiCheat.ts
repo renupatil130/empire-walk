@@ -197,3 +197,40 @@ export function analyzeTrack(raw: TrackPoint[], opts: AnalyzeOptions = {}): Trac
     runDistanceM: run,
   };
 }
+
+/**
+ * Fastest continuous 5 km (or `targetM`) inside a session, in seconds, using only verified
+ * segments. A gap between segments (discarded GPS) breaks continuity. Returns null if the
+ * session never covered the distance continuously.
+ */
+export function fastestSplitS(segments: ValidSegment[], targetM = 5000): number | null {
+  let best: number | null = null;
+  // Split into continuous runs.
+  const runs: ValidSegment[][] = [];
+  for (const s of segments) {
+    const last = runs[runs.length - 1];
+    if (last && last[last.length - 1].to === s.from) last.push(s);
+    else runs.push([s]);
+  }
+  for (const run of runs) {
+    const d: number[] = [0];
+    const t: number[] = [run[0].from.t];
+    for (const s of run) {
+      d.push(d[d.length - 1] + s.distanceM);
+      t.push(s.to.t);
+    }
+    if (d[d.length - 1] < targetM) continue;
+    let j = 0;
+    for (let i = 0; i < d.length; i++) {
+      while (j < d.length && d[j] - d[i] < targetM) j++;
+      if (j >= d.length) break;
+      // Interpolate the exact moment targetM was reached inside segment j-1 → j.
+      const need = targetM - (d[j - 1] - d[i]);
+      const segD = d[j] - d[j - 1];
+      const tReach = t[j - 1] + (segD > 0 ? (need / segD) * (t[j] - t[j - 1]) : 0);
+      const secs = (tReach - t[i]) / 1000;
+      if (best == null || secs < best) best = secs;
+    }
+  }
+  return best == null ? null : Math.round(best);
+}

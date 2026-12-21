@@ -17,6 +17,10 @@ import { meRoutes } from './routes/me';
 import { sessionRoutes } from './routes/sessions';
 import { socialRoutes } from './routes/social';
 import { territoryRoutes } from './routes/territory';
+import { treasuryRoutes } from './routes/treasury';
+import { chatRoutes } from './routes/chat';
+import { rankingRoutes } from './routes/rankings';
+import { adminEconomyRoutes } from './routes/adminEconomy';
 
 export async function buildApp(opts: { logger?: boolean } = {}) {
   const app = Fastify({ logger: opts.logger ?? true, bodyLimit: 2 * 1024 * 1024, trustProxy: true });
@@ -41,6 +45,10 @@ export async function buildApp(opts: { logger?: boolean } = {}) {
   await app.register(groupRoutes);
   await app.register(gameRoutes);
   await app.register(socialRoutes);
+  await app.register(treasuryRoutes);
+  await app.register(chatRoutes);
+  await app.register(rankingRoutes);
   await app.register(adminRoutes);
+  await app.register(adminEconomyRoutes);
   return app;
 }

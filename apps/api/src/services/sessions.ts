@@ -1,5 +1,5 @@
 import {
-  ACTIVITY_LIMITS, analyzeTrack, estimateCalories, segmentsToCells, sessionRewards, TrackAnalysis, TrackPoint,
+  ACTIVITY_LIMITS, analyzeTrack, estimateCalories, fastestSplitS, segmentsToCells, sessionRewards, TrackAnalysis, TrackPoint,
 } from '@empire/shared';
 import type { PoolClient } from 'pg';
 import { one, q, tx } from '../db';
@@ -8,6 +8,10 @@ import { emitTo } from '../realtime';
 import { notify } from './notify';
 import { advanceChallenges, checkAchievements, GAME_TZ, updateLevel } from './progress';
 import { applyTerritory } from './territory';
+import { moveCoins } from './wallet';
+import { confirmClaimsForSession, voidClaimsForSession } from './coins';
+import { postSystemMessage } from './chat';
+import { regionsForPoint } from './regions';
 
 const MAX_POINTS_PER_SESSION = 20_000;
 
@@ -71,7 +75,18 @@ export async function finishSession(sessionId: string, userId: string, opts: { s
       c,
     );
 
+    const start = a.cleanedPoints[0];
+    if (start) {
+      const reg = await regionsForPoint(start.lat, start.lng, c);
+      await q(`UPDATE activity_sessions SET country_id = $2, state_id = $3, district_id = $4, best_5k_s = $5 WHERE id = $1`,
+        [sessionId, reg.countryId, reg.stateId, reg.districtId, a.status === 'rejected' ? null : fastestSplitS(a.validSegments)], c);
+      if (reg.districtId && a.status !== 'rejected') {
+        await q(`UPDATE users SET country_id = $2, state_id = $3, district_id = $4 WHERE id = $1`, [userId, reg.countryId, reg.stateId, reg.districtId], c);
+      }
+    }
+
     if (a.status === 'rejected') {
+      await voidClaimsForSession(c, sessionId);
       await notify(userId, 'session_rejected', 'Activity not counted',
         'We could not verify this activity (unusual GPS or movement data). If this is a mistake you can contact support.',
         { sessionId, flags: a.flags }, c);
@@ -141,14 +156,21 @@ export async function grantSessionRewards(c: PoolClient, sessionId: string, anal
     verifiedDistanceM: a.verifiedDistanceM, newCells: t.newCells.length, ownRevisits: t.ownRevisits,
     foreignVisits: t.foreignVisits, landmarks,
   });
-  await q(`UPDATE users SET xp = xp + $2, coins = coins + $3 WHERE id = $1`, [s.user_id, r.xp, r.coins], c);
+  await q(`UPDATE users SET xp = xp + $2 WHERE id = $1`, [s.user_id, r.xp], c);
+  await moveCoins(c, s.user_id, 'bronze', r.coins, 'walk', { type: 'session', id: sessionId });
   await q(
     `UPDATE activity_sessions SET territory_applied = true, status = 'verified', new_cells = $2, revisited_cells = $3,
             foreign_cells = $4, xp_earned = $5, coins_earned = $6, group_id = $7
       WHERE id = $1`,
     [sessionId, t.newCells.length, t.ownRevisits, t.foreignVisits, r.xp, r.coins, u.group_id], c);
 
+  await confirmClaimsForSession(c, sessionId);
+
   if (u.group_id) {
+    if (t.newCells.length >= 10) {
+      await postSystemMessage(c, u.group_id, `⚔️ ${u.username} conquered ${t.newCells.length} new territories on a ${(a.verifiedDistanceM / 1000).toFixed(1)} km ${a.activityType}`,
+        { kind: 'conquest', userId: u.id, newCells: t.newCells.length });
+    }
     await q(`UPDATE groups SET total_distance_m = total_distance_m + $2, xp = xp + $3 WHERE id = $1`,
       [u.group_id, a.verifiedDistanceM, r.xp], c);
     await q(`UPDATE group_members SET distance_m = distance_m + $3, xp = xp + $4 WHERE group_id = $1 AND user_id = $2`,

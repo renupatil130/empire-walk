@@ -7,6 +7,9 @@ import { bad, conflict, forbidden, notFound, pageQuery, parse, userId, uuid } fr
 import { notify } from '../services/notify';
 import { grantAchievement } from '../services/progress';
 import { saveImage } from '../uploads';
+import { postSystemMessage } from '../services/chat';
+import { crestSchema } from './me';
+import { regionsForPoint } from '../services/regions';
 
 const groupName = z.string().trim().min(3).max(40);
 
@@ -33,7 +36,7 @@ function serializeGroup(g: any) {
     id: g.id, name: g.name, description: g.description, logoUrl: g.logo_url, color: g.color, leaderId: g.leader_id,
     isPublic: g.is_public, maxMembers: g.max_members, cityId: g.city_id, xp: Number(g.xp),
     totalDistanceM: g.total_distance_m, cellsOwned: g.cells_owned, areaM2: Math.round(g.cells_owned * CELL_AREA_M2),
-    members: g.members ?? undefined, createdAt: g.created_at,
+    members: g.members ?? undefined, createdAt: g.created_at, crest: g.crest ?? {}, districtId: g.district_id, district: g.district_name,
   };
 }
 
@@ -44,13 +47,16 @@ export async function groupRoutes(app: FastifyInstance) {
       name: groupName, description: z.string().max(280).optional(), isPublic: z.boolean().default(true),
       color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
       home: z.object({ lat: z.number(), lng: z.number() }).optional(),
+      crest: crestSchema.optional(),
     }), req.body);
     return tx(async (c) => {
-      const u = await one(`SELECT city_id FROM users WHERE id = $1`, [me], c);
+      const u = await one(`SELECT city_id, district_id FROM users WHERE id = $1`, [me], c);
       const g = await one(
-        `INSERT INTO groups (name, description, is_public, color, leader_id, home_h3, city_id) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
+        `INSERT INTO groups (name, description, is_public, color, leader_id, home_h3, city_id, crest, district_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
         [b.name, b.description ?? null, b.isPublic, b.color ?? EMPIRE_COLORS[Math.floor(Math.random() * EMPIRE_COLORS.length)],
-          me, b.home ? presenceCell(b.home) : null, u?.city_id ?? null], c);
+          me, b.home ? presenceCell(b.home) : null, u?.city_id ?? null, b.crest ?? {},
+          b.home ? (await regionsForPoint(b.home.lat, b.home.lng, c)).districtId : u?.district_id ?? null], c);
+      await postSystemMessage(c, g.id, `👑 The alliance ${b.name} has been founded. Plan your conquests here.`);
       await addMember(c, g.id, me, 'leader');
       await grantAchievement(c, me, 'group_founder');
       return serializeGroup(g);
@@ -59,19 +65,20 @@ export async function groupRoutes(app: FastifyInstance) {
 
   /** Discover groups: search, by city, or near a coarse location. */
   app.get('/groups', async (req) => {
-    const b = parse(pageQuery.extend({ q: z.string().max(40).optional(), cityId: z.string().optional() }), req.query);
+    const b = parse(pageQuery.extend({ q: z.string().max(40).optional(), cityId: z.string().optional(), districtId: z.string().max(80).optional() }), req.query);
     const rows = await q(
-      `SELECT g.*, (SELECT COUNT(*) FROM group_members m WHERE m.group_id = g.id)::int AS members
-         FROM groups g
+      `SELECT g.*, d.name AS district_name, (SELECT COUNT(*) FROM group_members m WHERE m.group_id = g.id)::int AS members
+         FROM groups g LEFT JOIN regions d ON d.id = g.district_id
         WHERE g.is_public AND ($1::text IS NULL OR g.name ILIKE '%' || $1 || '%') AND ($2::text IS NULL OR g.city_id = $2)
+          AND ($5::text IS NULL OR g.district_id = $5)
         ORDER BY g.cells_owned DESC, g.created_at DESC LIMIT $3 OFFSET $4`,
-      [b.q ?? null, b.cityId ?? null, b.limit, b.offset]);
+      [b.q ?? null, b.cityId ?? null, b.limit, b.offset, b.districtId ?? null]);
     return rows.map(serializeGroup);
   });
 
   app.get('/groups/:id', async (req) => {
     const { id } = parse(z.object({ id: uuid }), req.params);
-    const g = await one(`SELECT g.*, (SELECT COUNT(*) FROM group_members m WHERE m.group_id = g.id)::int AS members FROM groups g WHERE id = $1`, [id]);
+    const g = await one(`SELECT g.*, d.name AS district_name, (SELECT COUNT(*) FROM group_members m WHERE m.group_id = g.id)::int AS members FROM groups g LEFT JOIN regions d ON d.id = g.district_id WHERE g.id = $1`, [id]);
     if (!g) throw notFound('Group not found');
     const me = req.user?.id;
     const isMember = me ? !!(await one(`SELECT 1 FROM group_members WHERE group_id = $1 AND user_id = $2`, [id, me])) : false;
@@ -105,14 +112,15 @@ export async function groupRoutes(app: FastifyInstance) {
     const b = parse(z.object({
       name: groupName.optional(), description: z.string().max(280).optional(), isPublic: z.boolean().optional(),
       color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(), maxMembers: z.number().int().min(2).max(200).optional(),
+      crest: crestSchema.optional(),
     }), req.body);
     const g = await one(`SELECT leader_id FROM groups WHERE id = $1`, [id]);
     if (!g) throw notFound();
     if (g.leader_id !== userId(req)) throw forbidden('Only the group leader can edit the group');
     const r = await one(
       `UPDATE groups SET name = COALESCE($2, name), description = COALESCE($3, description), is_public = COALESCE($4, is_public),
-              color = COALESCE($5, color), max_members = COALESCE($6, max_members) WHERE id = $1 RETURNING *`,
-      [id, b.name ?? null, b.description ?? null, b.isPublic ?? null, b.color ?? null, b.maxMembers ?? null]);
+              color = COALESCE($5, color), max_members = COALESCE($6, max_members), crest = COALESCE($7, crest) WHERE id = $1 RETURNING *`,
+      [id, b.name ?? null, b.description ?? null, b.isPublic ?? null, b.color ?? null, b.maxMembers ?? null, b.crest ?? null]);
     return serializeGroup(r);
   });
 
@@ -140,6 +148,7 @@ export async function groupRoutes(app: FastifyInstance) {
       await addMember(c, id, me, 'member');
       const u = await one(`SELECT username FROM users WHERE id = $1`, [me], c);
       await notify(g.leader_id, 'group_join', 'New empire member', `${u.username} joined ${g.name}`, { groupId: id, userId: me }, c);
+      await postSystemMessage(c, id, `🛡️ ${u.username} has sworn allegiance to the alliance`);
       return { joined: true };
     });
   });
@@ -162,6 +171,8 @@ export async function groupRoutes(app: FastifyInstance) {
         await notify(next.user_id, 'group_leader', 'You are now group leader', 'The previous leader left and passed you the crown.', { groupId: id }, c);
       }
       await removeMember(c, id, me);
+      const lu = await one(`SELECT username FROM users WHERE id = $1`, [me], c);
+      await postSystemMessage(c, id, `${lu.username} has left the alliance`);
       return { left: true };
     });
   });
@@ -214,6 +225,8 @@ export async function groupRoutes(app: FastifyInstance) {
       }
       await q(`DELETE FROM group_invites WHERE id = $1`, [id], c);
       await addMember(c, inv.group_id, me, 'member');
+      const nu = await one(`SELECT username FROM users WHERE id = $1`, [me], c);
+      await postSystemMessage(c, inv.group_id, `🛡️ ${nu.username} has sworn allegiance to the alliance`);
       return { joined: true, groupId: inv.group_id };
     });
   });

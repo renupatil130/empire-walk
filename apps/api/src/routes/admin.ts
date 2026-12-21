@@ -7,6 +7,7 @@ import { notify } from '../services/notify';
 import { invalidateRules } from '../services/rules';
 import { grantSessionRewards } from '../services/sessions';
 import { decrementOwners } from '../services/territory';
+import { voidClaimsForSession } from '../services/coins';
 
 async function audit(adminId: string, action: string, target: string | null, details: unknown = {}) {
   await q(`INSERT INTO audit_log (admin_id, action, target, details) VALUES ($1, $2, $3, $4)`, [adminId, action, target, details]);
@@ -162,6 +163,7 @@ export async function adminRoutes(app: FastifyInstance) {
             [s.user_id, s.distance_m, s.walk_distance_m, s.run_distance_m, s.steps, s.calories, s.moving_time_s], c);
         }
         await q(`UPDATE activity_sessions SET status = 'rejected' WHERE id = $1`, [id], c);
+        await voidClaimsForSession(c, id);
         await notify(s.user_id, 'session_rejected', 'Activity not counted', b.note ?? 'This activity did not pass review.', { sessionId: id }, c);
       }
     });

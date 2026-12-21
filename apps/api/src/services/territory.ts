@@ -105,10 +105,11 @@ export async function applyTerritory(
   // 5. Claim.
   if (unclaimed.length) {
     const inserted = await q<{ h3: string }>(
-      `INSERT INTO territory_cells (h3, geom, owner_user_id, owner_group_id, city_id, claimed_session_id)
+      `INSERT INTO territory_cells (h3, geom, owner_user_id, owner_group_id, city_id, claimed_session_id, district_id)
        SELECT t.h3, g, $3, $4,
               COALESCE((SELECT id FROM cities WHERE ST_Contains(boundary, ST_Centroid(g)) LIMIT 1), $5),
-              $6
+              $6,
+              (SELECT id FROM regions WHERE level = 'district' AND ST_Contains(geom, ST_Centroid(g)) LIMIT 1)
          FROM (SELECT h3, ST_GeomFromText(wkt, 4326) AS g FROM unnest($1::text[], $2::text[]) AS x(h3, wkt)) t
        ON CONFLICT (h3) DO NOTHING
        RETURNING h3`,

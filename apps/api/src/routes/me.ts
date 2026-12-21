@@ -7,15 +7,25 @@ import { bad, parse, userId } from '../http';
 import { ACHIEVEMENTS, GAME_TZ } from '../services/progress';
 import { saveImage } from '../uploads';
 
+export const crestSchema = z.object({
+  shield: z.enum(['heater', 'round', 'kite', 'banner']).optional(),
+  division: z.enum(['plain', 'per-pale', 'per-fess', 'quarterly', 'chevron', 'bend']).optional(),
+  emblem: z.enum(['crown', 'tower', 'sun', 'star', 'swords', 'lion', 'eagle', 'flame', 'mountain', 'lotus']).optional(),
+  primary: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  secondary: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  metal: z.enum(['gold', 'silver']).optional(),
+}).strict();
+
 export function serializeMe(u: any) {
   const lvl = EMPIRE_LEVELS[u.level - 1];
   return {
     id: u.id, username: u.username, empireName: u.empire_name, avatarUrl: u.avatar_url, bio: u.bio, color: u.color,
     level: u.level, levelTitle: lvl.title, levelBadge: lvl.badge, cityId: u.city_id, email: u.email, phone: u.phone,
-    role: u.role, groupId: u.group_id, mapTheme: u.map_theme, weightKg: u.weight_kg,
+    role: u.role, groupId: u.group_id, mapTheme: u.map_theme, weightKg: u.weight_kg, crest: u.crest ?? {}, title: u.title,
+    region: u.district_id ? { districtId: u.district_id, district: u.district_name, stateId: u.state_id, state: u.state_name } : null,
     hasHome: !!u.has_home,
     stats: {
-      xp: Number(u.xp), coins: Number(u.coins), totalDistanceM: u.total_distance_m, walkDistanceM: u.walk_distance_m,
+      xp: Number(u.xp), gold: Number(u.gold_coins), silver: Number(u.silver_coins), bronze: Number(u.bronze_coins), totalDistanceM: u.total_distance_m, walkDistanceM: u.walk_distance_m,
       runDistanceM: u.run_distance_m, totalSteps: Number(u.total_steps), caloriesKcal: Number(u.calories_kcal),
       activeTimeS: Number(u.active_time_s), cellsOwned: u.cells_owned, areaM2: Math.round(u.cells_owned * CELL_AREA_M2),
       contributionPoints: Number(u.contribution_points), streakDays: u.streak_days,
@@ -30,7 +40,7 @@ export function serializeMe(u: any) {
 
 export async function meRoutes(app: FastifyInstance) {
   app.get('/me', async (req) => {
-    const u = await one(`SELECT *, home_point IS NOT NULL AS has_home FROM users WHERE id = $1`, [userId(req)]);
+    const u = await one(`SELECT u.*, u.home_point IS NOT NULL AS has_home, d.name AS district_name, st.name AS state_name FROM users u LEFT JOIN regions d ON d.id = u.district_id LEFT JOIN regions st ON st.id = u.state_id WHERE u.id = $1`, [userId(req)]);
     const me = serializeMe(u);
     return { ...me, progress: progressToNext({ xp: me.stats.xp, cells: me.stats.cellsOwned, distanceKm: me.stats.totalDistanceM / 1000 }) };
   });
@@ -43,6 +53,8 @@ export async function meRoutes(app: FastifyInstance) {
       cityId: z.string().max(64).nullable().optional(),
       weightKg: z.number().min(25).max(300).optional(),
       mapTheme: z.string().max(40).optional(),
+      crest: crestSchema.optional(),
+      title: z.string().trim().max(40).nullable().optional(),
       locationConsent: z.boolean().optional(),
       privacy: z.object({
         profilePublic: z.boolean().optional(),
@@ -69,6 +81,8 @@ export async function meRoutes(app: FastifyInstance) {
     if (b.cityId !== undefined) set('city_id', b.cityId);
     if (b.weightKg !== undefined) set('weight_kg', b.weightKg);
     if (b.mapTheme !== undefined) set('map_theme', b.mapTheme);
+    if (b.crest !== undefined) set('crest', b.crest);
+    if (b.title !== undefined) set('title', b.title);
     if (b.locationConsent !== undefined) sets.push(`location_consent_at = ${b.locationConsent ? 'now()' : 'NULL'}`);
     if (b.privacy?.profilePublic !== undefined) set('profile_public', b.privacy.profilePublic);
     if (b.privacy?.showOnNearby !== undefined) {
@@ -83,7 +97,7 @@ export async function meRoutes(app: FastifyInstance) {
       sets.push(`home_point = ST_SetSRID(ST_MakePoint($${vals.length - 1}, $${vals.length}), 4326)::geography`);
     }
     if (sets.length) await q(`UPDATE users SET ${sets.join(', ')} WHERE id = $1`, vals);
-    const u = await one(`SELECT *, home_point IS NOT NULL AS has_home FROM users WHERE id = $1`, [id]);
+    const u = await one(`SELECT u.*, u.home_point IS NOT NULL AS has_home, d.name AS district_name, st.name AS state_name FROM users u LEFT JOIN regions d ON d.id = u.district_id LEFT JOIN regions st ON st.id = u.state_id WHERE u.id = $1`, [id]);
     return serializeMe(u);
   });
 

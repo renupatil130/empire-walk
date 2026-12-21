@@ -98,4 +98,28 @@ export interface ServerToClientEvents {
   'territory:contribution': (e: { ownerId: string; visitorId: string; cells: number; points: number }) => void;
   'group:activity': (e: { groupId: string; userId: string; username: string; distanceM: number; newCells: number }) => void;
   'notification': (e: { id: string; type: string; title: string; body: string }) => void;
+  'chat:message': (m: ChatMessage) => void;
+  'chat:deleted': (e: { groupId: string; id: string }) => void;
+}
+
+export interface ChatMessage {
+  id: string;
+  groupId: string;
+  kind: 'text' | 'system' | 'rally';
+  body: string;
+  /** rally: { lat, lng, label, meetAt } — a public meeting point for a group expedition */
+  payload: Record<string, any>;
+  createdAt: string;
+  hidden: boolean;
+  user: { id: string; username: string; empireName: string; avatarUrl: string | null; color: string; crest: Crest } | null;
+}
+
+/** Heraldic crest an empire or alliance designs for itself. */
+export interface Crest {
+  shield?: 'heater' | 'round' | 'kite' | 'banner';
+  division?: 'plain' | 'per-pale' | 'per-fess' | 'quarterly' | 'chevron' | 'bend';
+  emblem?: 'crown' | 'tower' | 'sun' | 'star' | 'swords' | 'lion' | 'eagle' | 'flame' | 'mountain' | 'lotus';
+  primary?: string;
+  secondary?: string;
+  metal?: 'gold' | 'silver';
 }

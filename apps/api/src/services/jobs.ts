@@ -5,6 +5,8 @@ import { notify } from './notify';
 import { grantAchievement } from './progress';
 import { getRules } from './rules';
 import { decrementOwners } from './territory';
+import { ensureDrops, goldWindow } from './coins';
+import { notify as notifyUser } from './notify';
 
 /** Run `fn` at most once per `everyMs` across all API instances (Postgres advisory lock + job_runs). */
 async function runOnce(name: string, everyMs: number, fn: () => Promise<void>) {
@@ -30,11 +32,16 @@ export async function dailyUpkeep() {
   const rules = await getRules();
   await tx(async (c) => {
     await q(
-      `UPDATE users u SET coins = u.coins + x.coins
-         FROM (SELECT owner_user_id, FLOOR(COUNT(*) * $2::float8)::int AS coins FROM territory_cells
-                WHERE last_owner_activity_at > now() - ($1 || ' days')::interval AND owner_user_id IS NOT NULL
-                GROUP BY owner_user_id) x
-        WHERE u.id = x.owner_user_id AND x.coins > 0`,
+      `WITH x AS (
+         SELECT owner_user_id AS uid, FLOOR(COUNT(*) * $2::float8)::int AS amt FROM territory_cells
+          WHERE last_owner_activity_at > now() - ($1 || ' days')::interval AND owner_user_id IS NOT NULL
+          GROUP BY owner_user_id
+       ), upd AS (
+         UPDATE users u SET bronze_coins = u.bronze_coins + x.amt FROM x
+          WHERE u.id = x.uid AND x.amt > 0 RETURNING u.id, u.bronze_coins, x.amt
+       )
+       INSERT INTO coin_ledger (user_id, kind, amount, balance, reason, ref_type)
+       SELECT id, 'bronze', amt, bronze_coins, 'territory_upkeep', 'daily' FROM upd`,
       [String(rules.activeWindowDays), REWARDS.coinsPerActiveCellDaily], c);
     const released = await q(
       `DELETE FROM territory_cells WHERE last_owner_activity_at < now() - ($1 || ' days')::interval RETURNING owner_user_id, owner_group_id`,
@@ -75,11 +82,30 @@ export async function settleBattles() {
   }
 }
 
+/** Create this window's gold/silver drops for every active spot. */
+export async function refreshDrops() {
+  const spots = await q<{ id: string }>(`SELECT id FROM coin_spots WHERE active`);
+  for (let i = 0; i < spots.length; i += 500) await ensureDrops(spots.slice(i, i + 500).map((s) => s.id));
+}
+
+/** Sunday morning: tell recently active players that gold has appeared. */
+export async function goldRushAnnouncement() {
+  if (!goldWindow().live) return;
+  const users = await q<{ id: string }>(
+    `SELECT DISTINCT u.id FROM users u JOIN activity_sessions s ON s.user_id = u.id
+      WHERE s.ended_at > now() - interval '30 days' AND u.banned_at IS NULL
+        AND EXISTS (SELECT 1 FROM coin_spots cs WHERE cs.active AND cs.district_id = u.district_id AND 'gold' = ANY(cs.kinds))`);
+  for (const u of users) await notifyUser(u.id, 'gold_rush', '👑 Gold rush!', 'Gold coins have appeared across your city. They vanish at midnight.', {});
+}
+
 export function startJobs(log: { error: (o: unknown, m?: string) => void }) {
   const tick = async () => {
     try {
       await runOnce('battles', 5 * 60_000, settleBattles);
       await runOnce('daily_upkeep', 24 * 3600_000, dailyUpkeep);
+      await runOnce('coin_drops', 3600_000, refreshDrops);
+      const istHour = new Date(Date.now() + 330 * 60_000).getUTCHours();
+      if (goldWindow().live && istHour >= 8) await runOnce('gold_rush', 6 * 86_400_000, goldRushAnnouncement);
     } catch (e) {
       log.error(e, 'background job failed');
     }
