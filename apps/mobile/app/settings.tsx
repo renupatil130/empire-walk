@@ -37,7 +37,7 @@ export default function Settings() {
   return (
     <Screen>
       <Card title="Appearance">
-        <T dim size={13}>Light: neon orange on beige-white. Dark: neon orange on black.</T>
+        <T dim size={13}>Light: black on white. Dark: white on black.</T>
         <Row gap={8}>
           {([['system', 'Match phone'], ['light', 'Light'], ['dark', 'Dark']] as [ThemePref, string][]).map(([k, label]) => (
             <Pill key={k} label={label} active={pref === k} onPress={() => setPref(k)} />

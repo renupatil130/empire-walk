@@ -1,13 +1,13 @@
 :root {
-  --bg: #070707;
-  --surface-1: #141210;
-  --surface-2: #201a15;
-  --border: #33291f;
-  --text-primary: #fff4e6;
-  --text-secondary: #c9bbaa;
+  --bg: #000000;
+  --surface-1: #111111;
+  --surface-2: #1c1c1c;
+  --border: #2a2a2a;
+  --text-primary: #ffffff;
+  --text-secondary: #b3b3b3;
   --text-mute: #5e6088;
-  --accent: #ff6a00;
-  --magenta: #e8263d;
+  --accent: #ffffff;
+  --magenta: #e5484d;
   --gold: #ffb800;
   --series-1: #338ced;
   --good: #2fb36a;
@@ -58,15 +58,15 @@ textarea { width: 100%; min-height: 100px; font-family: ui-monospace, monospace;
 
 td:last-child .row { flex-wrap: nowrap; }
 
-/* Light mode: beige white & neon orange */
+/* Light mode: black on white */
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #fbf6ee; --surface-1: #ffffff; --surface-2: #fff1e3; --border: #eadcc8;
-    --text-primary: #1f1811; --text-secondary: #6b5d4f; --text-mute: #a09383;
-    --accent: #ff5f00; --nav-bg: #ffffff; color-scheme: light;
+    --bg: #ffffff; --surface-1: #ffffff; --surface-2: #f2f2f2; --border: #e3e3e3;
+    --text-primary: #0a0a0a; --text-secondary: #525252; --text-mute: #9e9e9e;
+    --accent: #000000; --nav-bg: #fafafa; color-scheme: light;
   }
   .btn.solid { color: #fff; }
   .chart-tip { background: #fff; }
-  tr:hover td { background: #ff5f000a; }
+  tr:hover td { background: #0000000a; }
 }
-.btn.solid { color: #140800; }
+.btn.solid { color: #000000; }

@@ -246,9 +246,9 @@ export function Pill({ label, color = colors.gold, active, onPress }: { label: s
   return (
     <Pressable onPress={onPress} style={{
       paddingHorizontal: 12, paddingVertical: 7, borderWidth: 1, borderRadius: 3,
-      borderColor: active ? color : colors.border, backgroundColor: active ? color + '26' : colors.inset,
+      borderColor: active ? color : colors.border, backgroundColor: active ? color : colors.inset,
     }}>
-      <Text style={{ fontFamily: active ? fonts.displayBold : fonts.heading, fontSize: 10.5, letterSpacing: 1, color: active ? color : colors.textDim, textTransform: 'uppercase' }}>{label}</Text>
+      <Text style={{ fontFamily: active ? fonts.displayBold : fonts.heading, fontSize: 10.5, letterSpacing: 1, color: active ? (color === colors.gold ? colors.onAccent : '#FFFFFF') : colors.textDim, textTransform: 'uppercase' }}>{label}</Text>
     </Pressable>
   );
 }

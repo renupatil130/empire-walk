@@ -234,8 +234,8 @@ export default function WarMap() {
             <Mapbox.Terrain style={{ exaggeration: 1.3 }} />
           </Mapbox.RasterDemSource>
           <Mapbox.Atmosphere style={{ color: colors.atmo, highColor: colors.atmoHigh, horizonBlend: 0.08, spaceColor: colors.space, starIntensity: scheme === 'light' ? 0 : 0.4 }} />
-          {/* Night grade in dark mode, natural daylight in light mode. */}
-          <Mapbox.RasterLayer id="satellite" existing style={{ rasterBrightnessMax: colors.mapBrightness, rasterSaturation: scheme === 'light' ? 0 : -0.15, rasterContrast: 0.1 }} />
+          {/* Greyscale satellite so the coloured empires stand out (darker in dark mode). */}
+          <Mapbox.RasterLayer id="satellite" existing style={{ rasterBrightnessMax: colors.mapBrightness, rasterSaturation: -1, rasterContrast: 0.15 }} />
 
           <Mapbox.ShapeSource id="territory" shape={territory} onPress={onTerritoryPress} hitbox={{ width: 8, height: 8 }}>
             <Mapbox.FillLayer id="territory-flat" maxZoomLevel={13.5} style={{ fillColor: ['get', 'color'], fillOpacity: 0.45 }} />
@@ -271,8 +271,8 @@ export default function WarMap() {
 
           {path && (
             <Mapbox.ShapeSource id="march" shape={path}>
-              <Mapbox.LineLayer id="march-glow" style={{ lineColor: colors.gold, lineWidth: 12, lineBlur: 7, lineOpacity: 0.7 }} />
-              <Mapbox.LineLayer id="march-line" style={{ lineColor: '#FFE2C2', lineWidth: 3, lineCap: 'round', lineJoin: 'round' }} />
+              <Mapbox.LineLayer id="march-glow" style={{ lineColor: '#000000', lineWidth: 12, lineBlur: 7, lineOpacity: 0.7 }} />
+              <Mapbox.LineLayer id="march-line" style={{ lineColor: '#FFFFFF', lineWidth: 3, lineCap: 'round', lineJoin: 'round' }} />
             </Mapbox.ShapeSource>
           )}
 
@@ -371,7 +371,7 @@ export default function WarMap() {
             {collectable.map((d) => (
               <Button key={d.dropId} title={`Collect ${d.amount} ${d.kind}`} color={d.kind === 'gold' ? colors.gold : colors.silverDeep} icon="sparkles" onPress={() => collect(d)} />
             ))}
-            <Button title="Return home" icon="flag" color={colors.crimson} loading={tracker.status === 'finishing'} onPress={finish} />
+            <Button title="Return home" icon="flag" color={colors.gold} loading={tracker.status === 'finishing'} onPress={finish} />
           </Card>
         ) : (
           <Button title="March out" icon="walk" size="lg" onPress={start} loading={tracker.status === 'starting'} />

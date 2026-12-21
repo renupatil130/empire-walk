@@ -52,9 +52,9 @@ export function Hud({ translucent }: { translucent?: boolean }) {
       <Pressable onPress={() => { setUnread(0); router.push('/notifications'); }} hitSlop={10}>
         <Ionicons name="notifications" size={22} color={colors.gold} />
         {unread > 0 && (
-          <View style={{ position: 'absolute', right: -5, top: -4, minWidth: 15, height: 15, borderRadius: 8, backgroundColor: colors.crimson,
-            alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.gold }}>
-            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 9, color: colors.text }}>{unread > 9 ? '9+' : unread}</Text>
+          <View style={{ position: 'absolute', right: -5, top: -4, minWidth: 15, height: 15, borderRadius: 8, backgroundColor: colors.gold,
+            alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.bar }}>
+            <Text style={{ fontFamily: fonts.bodyBold, fontSize: 9, color: colors.onAccent }}>{unread > 9 ? '9+' : unread}</Text>
           </View>
         )}
       </Pressable>

@@ -111,7 +111,7 @@ export default function Throne() {
         <Button
           title={tracker.status === 'tracking' ? `Marching · ${km(tracker.distanceM)} · +${tracker.newCellsPreview} land` : 'March out & conquer'}
           icon={tracker.status === 'tracking' ? 'flag' : 'walk'} size="lg"
-          color={tracker.status === 'tracking' ? colors.crimson : colors.gold}
+          color={colors.gold}
           onPress={() => router.push('/(tabs)/map')}
         />
 
@@ -137,7 +137,7 @@ export default function Throne() {
         </Card>
 
         <Row gap={4} style={{ paddingVertical: 4 }}>
-          <QuickAction icon="flash" label="Wars" color="#FF3D00" onPress={() => router.push('/battles')} />
+          <QuickAction icon="flash" label="Wars" color={colors.gold} onPress={() => router.push('/battles')} />
           <QuickAction icon="ribbon" label="Honours" color={colors.royal} onPress={() => router.push('/achievements')} />
           <QuickAction icon="storefront" label="Bazaar" color={colors.gold} onPress={() => router.push('/treasury?tab=offers')} />
           <QuickAction icon="person" label="Ruler" color={colors.sapphire} onPress={() => router.push('/(tabs)/profile')} />

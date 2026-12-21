@@ -71,7 +71,7 @@ export default function Alliance() {
             <Stat label="Realm" value={area(mine.areaM2)} icon="expand" color={colors.royal} />
             <Stat label="Marched" value={km(mine.totalDistanceM, 0)} icon="footsteps" />
           </Row>
-          <Button title={unread ? `War Council · ${unread} new` : 'Enter War Council'} icon="chatbubbles" color={unread ? colors.crimson : colors.gold}
+          <Button title={unread ? `War Council · ${unread} new` : 'Enter War Council'} icon="chatbubbles" color={colors.gold}
             onPress={() => router.push(`/group/${mine.id}/chat`)} />
           {council.length > 0 && (
             <View style={{ gap: 6, borderTopWidth: 1, borderColor: colors.goldDark, paddingTop: 10 }}>

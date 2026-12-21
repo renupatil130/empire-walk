@@ -43,7 +43,7 @@ export default function SessionSummary() {
             rotateEnabled={false} scaleBarEnabled={false} logoPosition={{ bottom: 6, left: 6 }} attributionPosition={{ bottom: 6, right: 6 }}>
             <Mapbox.Camera bounds={bounds} pitch={40} animationDuration={0} />
             <Mapbox.ShapeSource id="route" shape={{ type: 'Feature', properties: {}, geometry: s.route }}>
-              <Mapbox.LineLayer id="route-glow" style={{ lineColor: colors.crimson, lineWidth: 10, lineBlur: 6, lineOpacity: 0.6 }} />
+              <Mapbox.LineLayer id="route-glow" style={{ lineColor: '#000000', lineWidth: 10, lineBlur: 6, lineOpacity: 0.6 }} />
               <Mapbox.LineLayer id="route-line" style={{ lineColor: colors.goldLight, lineWidth: 3, lineCap: 'round', lineJoin: 'round' }} />
             </Mapbox.ShapeSource>
           </Mapbox.MapView>

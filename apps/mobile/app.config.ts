@@ -16,7 +16,7 @@ const config: ExpoConfig = {
   version: '0.1.0',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
-  backgroundColor: '#070707',
+  backgroundColor: '#000000',
   ios: {
     bundleIdentifier: 'app.empirewalk',
     supportsTablet: false,
@@ -59,7 +59,7 @@ const config: ExpoConfig = {
         isAndroidForegroundServiceEnabled: true,
       },
     ],
-    ['expo-notifications', { color: '#FF6A00' }],
+    ['expo-notifications', { color: '#000000' }],
     ['expo-image-picker', { photosPermission: 'Choose a profile picture or group logo.' }],
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
     'expo-health-connect',

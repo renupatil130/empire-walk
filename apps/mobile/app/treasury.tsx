@@ -131,7 +131,7 @@ export default function Treasury() {
               <T dim size={13}>Current silver refreshes in {until(w.schedule.silverEndsAt)}. Each spot can be collected once per cycle.</T></View></Row>
             <Row gap={12}><Coin kind="bronze" size={30} /><View style={{ flex: 1 }}><T bold>Bronze · daily, from ads</T>
               <T dim size={13}>{adsLeft > 0 ? `${adsLeft} of ${w.ads.maxPerDay} left today.` : 'All collected today — back tomorrow.'} Spend it in the Bazaar.</T></View></Row>
-            <Button title={adsLeft > 0 ? `Watch ad · +${w.ads.perAd} bronze` : 'Come back tomorrow'} icon="play-circle" color={colors.bronze}
+            <Button title={adsLeft > 0 ? `Watch ad · +${w.ads.perAd} bronze` : 'Come back tomorrow'} icon="play-circle" color={colors.gold}
               disabled={adsLeft <= 0} loading={busy} onPress={watchAd} />
             <Button title="Find treasure on the War Map" icon="map" variant="outline" onPress={() => router.push('/(tabs)/map')} />
           </Card>
@@ -141,7 +141,7 @@ export default function Treasury() {
       {tab === 'cash' && (
         <>
           {kyc === undefined ? <Loading /> : !kyc || kyc.status !== 'verified' ? (
-            <Card accent={colors.crimson} title="Verify your identity">
+            <Card accent={colors.gold} title="Verify your identity">
               <T dim size={13}>
                 {kyc?.status === 'pending' ? 'Your details are being reviewed. This usually takes a day.' :
                   kyc?.status === 'rejected' ? `Verification was declined: ${kyc.note ?? 'please check your details'}.` :
@@ -227,7 +227,7 @@ export default function Treasury() {
             <Row key={i} gap={10} style={{ paddingVertical: 4, borderBottomWidth: 1, borderColor: colors.border }}>
               <Coin kind={l.kind} size={18} />
               <T style={{ flex: 1 }} size={14}>{REASONS[l.reason] ?? l.reason}</T>
-              <Text style={{ fontFamily: fonts.number, fontSize: 15, color: l.amount > 0 ? colors.jade : colors.crimson }}>{l.amount > 0 ? '+' : ''}{l.amount}</Text>
+              <Text style={{ fontFamily: fonts.number, fontSize: 15, color: l.amount > 0 ? colors.text : colors.textMute }}>{l.amount > 0 ? '+' : ''}{l.amount}</Text>
               <T mute size={11} style={{ width: 70, textAlign: 'right' }}>{new Date(l.created_at).toLocaleDateString()}</T>
             </Row>
           ))}
