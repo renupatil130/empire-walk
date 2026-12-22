@@ -86,7 +86,7 @@ const config: ExpoConfig = {
         usesCleartextTraffic: apiUrl.startsWith('http://'),
       },
     }],
-    'expo-health-connect',
+    'react-native-health-connect', // ships its own Expo module + config plugin
     ['react-native-health', { isClinicalDataEnabled: false }],
     // The secret download token is read from RNMAPBOX_MAPS_DOWNLOAD_TOKEN at build time and never shipped in the app.
     '@rnmapbox/maps',
