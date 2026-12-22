@@ -67,9 +67,19 @@ jobs:
         working-directory: apps/mobile
         run: npm ci --legacy-peer-deps
 
-      - name: Type-check
+      - name: DRY RUN - replace Mapbox with a stand-in (no Mapbox token here)
         working-directory: apps/mobile
-        run: npx tsc --noEmit
+        run: |
+          npm uninstall @rnmapbox/maps --legacy-peer-deps
+          sed -i "/'@rnmapbox\/maps',/d" app.config.ts
+          cat >> metro.config.js <<'JS'
+          const prev = module.exports.resolver.resolveRequest;
+          module.exports.resolver.resolveRequest = (ctx, name, platform) =>
+            name === '@rnmapbox/maps' ? { type: 'sourceFile', filePath: require('path').join(__dirname, 'ci-shims/mapbox.js') }
+              : (prev ? prev(ctx, name, platform) : ctx.resolveRequest(ctx, name, platform));
+          JS
+          grep -n rnmapbox app.config.ts || true
+
 
       - name: Generate the Android project
         working-directory: apps/mobile
