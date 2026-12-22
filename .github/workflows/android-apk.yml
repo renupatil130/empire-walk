@@ -77,7 +77,7 @@ jobs:
         working-directory: apps/mobile
         run: |
           npx expo prebuild --platform android --no-install --clean
-          echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" >> android/gradle.properties
+          printf "\norg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\n" >> android/gradle.properties
 
       - name: Use your signing key (if provided)
         env:
