@@ -1,5 +1,7 @@
 # Empire Walk — Walk, Run & Conquer
 
+> **Deploying and getting a test APK:** follow [docs/DEPLOY.md](docs/DEPLOY.md) (Neon + Render + GitHub Actions).
+
 A real-world empire-building strategy game, social community and fitness app. Every verified step claims hexagonal territory on a 3D satellite map of your city. Other players walking through your land keep it yours and pay you tribute. Alliances plan conquests in their war council, collect gold and silver treasure across the city, and compete in 5 km, district, state and national rankings.
 
 ```

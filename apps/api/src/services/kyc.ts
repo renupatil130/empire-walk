@@ -9,8 +9,10 @@ function key(): Buffer {
   const raw = process.env.KYC_ENCRYPTION_KEY;
   if (raw) {
     const k = /^[0-9a-f]{64}$/i.test(raw) ? Buffer.from(raw, 'hex') : Buffer.from(raw, 'base64');
-    if (k.length !== 32) throw new Error('KYC_ENCRYPTION_KEY must be 32 bytes');
-    return k;
+    if (k.length === 32) return k;
+    // Any other high-entropy secret (e.g. a hosting provider's generated value) is stretched to 32 bytes.
+    if (raw.length < 32) throw new Error('KYC_ENCRYPTION_KEY must be 32 random bytes (hex/base64) or a random string of 32+ characters');
+    return crypto.createHash('sha256').update(raw).digest();
   }
   if (config.isProd) throw new Error('KYC_ENCRYPTION_KEY is required in production');
   return crypto.createHash('sha256').update(`kyc:${config.jwtSecret}`).digest();

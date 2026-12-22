@@ -1,4 +1,5 @@
 import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
 import multipart from '@fastify/multipart';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
@@ -25,7 +26,11 @@ import { adminEconomyRoutes } from './routes/adminEconomy';
 export async function buildApp(opts: { logger?: boolean } = {}) {
   const app = Fastify({ logger: opts.logger ?? true, bodyLimit: 2 * 1024 * 1024, trustProxy: true });
   app.setErrorHandler(errorHandler);
-  await app.register(cors, { origin: true });
+  await app.register(helmet, { contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } });
+  await app.register(cors, {
+    // No allow-list configured = allow any origin (development). In production set CORS_ORIGINS to the admin site.
+    origin: config.corsOrigins.length ? config.corsOrigins : true,
+  });
   await app.register(rateLimit, { max: 300, timeWindow: '1 minute', keyGenerator: (req) => req.user?.id ?? req.ip });
   await app.register(multipart);
   const uploads = path.resolve(config.uploadDir);
@@ -33,9 +38,9 @@ export async function buildApp(opts: { logger?: boolean } = {}) {
   await app.register(fastifyStatic, { root: uploads, prefix: '/uploads/', decorateReply: false });
   registerAuth(app);
 
-  app.get('/health', async () => {
+  app.get('/health', { config: { rateLimit: false } }, async () => {
     await pool.query('SELECT 1');
-    return { ok: true };
+    return { ok: true, version: process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev' };
   });
 
   await app.register(authRoutes);

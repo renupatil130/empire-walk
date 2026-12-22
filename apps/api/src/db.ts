@@ -1,7 +1,14 @@
 import { Pool, PoolClient, QueryResultRow } from 'pg';
 import { config } from './config';
 
-export const pool = new Pool({ connectionString: config.databaseUrl, max: 20 });
+export const pool = new Pool({
+  connectionString: config.databaseUrl,
+  max: config.dbPoolMax,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 10_000,
+});
+// A dropped idle connection (e.g. a serverless Postgres scaling down) must not crash the process.
+pool.on('error', (e) => console.error('postgres pool error', e.message));
 
 export type Db = Pick<PoolClient, 'query'>;
 

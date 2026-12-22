@@ -1,10 +1,11 @@
 import { buildApp } from './app';
-import { config } from './config';
+import { assertProductionConfig, config } from './config';
 import { pool } from './db';
 import { attachRealtime, closeRealtime } from './realtime';
 import { startJobs } from './services/jobs';
 
 async function main() {
+  assertProductionConfig();
   const app = await buildApp();
   attachRealtime(app.server);
   const stopJobs = config.runJobs ? startJobs(app.log) : () => {};
@@ -20,6 +21,8 @@ async function main() {
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 }
+
+process.on('unhandledRejection', (e) => console.error('unhandled rejection', e));
 
 main().catch((e) => {
   console.error(e);

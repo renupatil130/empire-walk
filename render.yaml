@@ -1,0 +1,50 @@
+# Render Blueprint: Dashboard → New → Blueprint → pick this repository.
+# The database is not created here: make a free Postgres on neon.tech and paste its connection string as DATABASE_URL.
+services:
+  - type: web
+    name: empire-walk-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    region: singapore          # closest Render region to India
+    plan: free                 # free instances sleep after 15 idle minutes; use "starter" to keep it always on
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL      # from Neon: postgresql://…neon.tech/neondb?sslmode=require
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: KYC_ENCRYPTION_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL       # your admin login for the dashboard
+        sync: false
+      - key: ADMIN_PASSWORD    # choose a strong one; type it only into Render
+        sync: false
+      - key: CORS_ORIGINS      # the admin site's address, e.g. https://empire-walk-admin.onrender.com
+        sync: false
+      - key: SMS_PROVIDER      # "twilio" plus TWILIO_* variables to turn on phone sign-in
+        value: disabled
+      - key: DB_POOL_MAX
+        value: "5"
+      - key: GAME_TIMEZONE
+        value: Asia/Kolkata
+
+  - type: web
+    name: empire-walk-admin
+    runtime: static
+    buildCommand: npm ci && npm run build -w @empire/shared && npm run build -w @empire/admin
+    staticPublishPath: ./apps/admin/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+    envVars:
+      - key: VITE_API_URL      # the API's address, e.g. https://empire-walk-api.onrender.com
+        sync: false

@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import * as Google from 'expo-auth-session/providers/google';
 import { useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -12,6 +13,10 @@ WebBrowser.maybeCompleteAuthSession();
 
 type Method = 'email' | 'phone' | 'google';
 type Pending = { kind: 'phone'; phone: string; code: string } | { kind: 'google'; idToken: string } | null;
+
+const extra = (Constants.expoConfig?.extra ?? {}) as { phoneLogin?: boolean; googleLogin?: boolean };
+/** Phone and Google sign-in appear only when they are configured for this build. */
+const LOGIN = { phone: !!extra.phoneLogin, google: !!extra.googleLogin };
 
 export default function Login() {
   const params = useLocalSearchParams<{ mode?: string }>();
@@ -89,11 +94,13 @@ export default function Login() {
   return (
     <Screen>
       <H1>{register ? 'Found your empire' : 'Welcome back, ruler'}</H1>
-      <Row>
-        <Pill label="Email" active={method === 'email'} onPress={() => setMethod('email')} />
-        <Pill label="Phone" active={method === 'phone'} onPress={() => setMethod('phone')} />
-        <Pill label="Google" active={method === 'google'} onPress={() => setMethod('google')} />
-      </Row>
+      {(LOGIN.phone || LOGIN.google) && (
+        <Row>
+          <Pill label="Email" active={method === 'email'} onPress={() => setMethod('email')} />
+          {LOGIN.phone && <Pill label="Phone" active={method === 'phone'} onPress={() => setMethod('phone')} />}
+          {LOGIN.google && <Pill label="Google" active={method === 'google'} onPress={() => setMethod('google')} />}
+        </Row>
+      )}
 
       {method === 'email' && (
         <Card>

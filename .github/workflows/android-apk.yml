@@ -1,0 +1,125 @@
+# Builds an installable Android APK of the mobile app.
+#
+# Run it: GitHub → Actions → "Android APK" → Run workflow (or push to main).
+# Download it: the run's "Artifacts" section, or the "Releases" page of the repository (easiest on a phone).
+#
+# Repository settings → Secrets and variables → Actions:
+#   Variables:  EXPO_PUBLIC_API_URL            https address of your API, e.g. https://empire-walk-api.onrender.com
+#   Secrets:    EXPO_PUBLIC_MAPBOX_TOKEN       Mapbox public token (pk.…)
+#               RNMAPBOX_MAPS_DOWNLOAD_TOKEN   Mapbox secret token with the DOWNLOADS:READ scope (sk.…)
+#   Optional:   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#               (your own signing key; without them the APK is signed with a shared test key)
+#               ADMOB_ANDROID_APP_ID, EXPO_PUBLIC_ADMOB_REWARDED_ANDROID (without them Google's test ads are used)
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['apps/mobile/**', 'packages/shared/**', '.github/workflows/android-apk.yml']
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # to publish the APK as a GitHub release
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+      EXPO_PUBLIC_MAPBOX_TOKEN: ${{ secrets.EXPO_PUBLIC_MAPBOX_TOKEN }}
+      RNMAPBOX_MAPS_DOWNLOAD_TOKEN: ${{ secrets.RNMAPBOX_MAPS_DOWNLOAD_TOKEN }}
+      ADMOB_ANDROID_APP_ID: ${{ secrets.ADMOB_ANDROID_APP_ID }}
+      EXPO_PUBLIC_ADMOB_REWARDED_ANDROID: ${{ secrets.EXPO_PUBLIC_ADMOB_REWARDED_ANDROID }}
+      APP_VERSION: 1.0.${{ github.run_number }}
+      APP_BUILD_NUMBER: ${{ github.run_number }}
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check settings
+        run: |
+          missing=0
+          case "$EXPO_PUBLIC_API_URL" in
+            https://*) ;;
+            *) echo "::error::Set the repository variable EXPO_PUBLIC_API_URL to your API's https address (Settings → Secrets and variables → Actions → Variables)."; missing=1 ;;
+          esac
+          [ -n "$EXPO_PUBLIC_MAPBOX_TOKEN" ] || { echo "::error::Add the secret EXPO_PUBLIC_MAPBOX_TOKEN (Mapbox public token, starts with pk.)."; missing=1; }
+          [ -n "$RNMAPBOX_MAPS_DOWNLOAD_TOKEN" ] || { echo "::error::Add the secret RNMAPBOX_MAPS_DOWNLOAD_TOKEN (Mapbox secret token with DOWNLOADS:READ, starts with sk.)."; missing=1; }
+          exit $missing
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install app dependencies
+        working-directory: apps/mobile
+        run: npm ci --legacy-peer-deps
+
+      - name: Type-check
+        working-directory: apps/mobile
+        run: npx tsc --noEmit
+
+      - name: Generate the Android project
+        working-directory: apps/mobile
+        run: |
+          npx expo prebuild --platform android --no-install --clean
+          echo "org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" >> android/gradle.properties
+
+      - name: Use your signing key (if provided)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "No signing key provided: signing with the shared test key."; exit 0; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.keystore"
+          {
+            echo "ORG_GRADLE_PROJECT_EW_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload.keystore"
+            echo "ORG_GRADLE_PROJECT_EW_UPLOAD_STORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ORG_GRADLE_PROJECT_EW_UPLOAD_KEY_ALIAS=$KEY_ALIAS"
+            echo "ORG_GRADLE_PROJECT_EW_UPLOAD_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        working-directory: apps/mobile/android
+        run: ./gradlew app:assembleRelease --no-daemon --stacktrace
+
+      - name: Name the APK
+        id: apk
+        run: |
+          name="EmpireWalk-${APP_VERSION}.apk"
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          ls -lh "$name"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.name }}
+          retention-days: 30
+
+      - name: Publish as a release (for easy download on your phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ env.APP_VERSION }}
+          name: Empire Walk ${{ env.APP_VERSION }} (test build)
+          prerelease: true
+          files: ${{ steps.apk.outputs.name }}
+          body: |
+            Test build for Android. On your phone: download the APK below, open it and allow "Install unknown apps" for your browser when asked.
+            API: ${{ env.EXPO_PUBLIC_API_URL }}

@@ -34,6 +34,7 @@ function assertNotBanned(u: { banned_at: Date | null }) {
 }
 
 async function sendSms(to: string, body: string, log: FastifyInstance['log']) {
+  if (config.smsProvider === 'disabled') throw new HttpError(503, 'Phone sign-in is not available yet. Use email instead.', 'sms_disabled');
   if (config.smsProvider === 'console') {
     log.warn({ to }, `[DEV SMS] ${body}`);
     return;

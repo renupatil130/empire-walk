@@ -8,17 +8,25 @@ import type { ExpoConfig } from 'expo/config';
  *  RNMAPBOX_MAPS_DOWNLOAD_TOKEN   Mapbox secret token with DOWNLOADS:READ (build time only, never shipped)
  *  ADMOB_ANDROID_APP_ID / ADMOB_IOS_APP_ID           AdMob app IDs (defaults are Google's test IDs)
  *  EXPO_PUBLIC_ADMOB_REWARDED_ANDROID / _IOS          Rewarded ad unit IDs (defaults are test units)
+ *  EXPO_PUBLIC_PHONE_LOGIN=true   Show phone (SMS) sign-in; only when the API has SMS_PROVIDER=twilio
+ *  APP_VERSION / APP_BUILD_NUMBER Set by CI (version name and Android versionCode)
  */
+const apiUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000';
+const googleIds = !!(process.env.EXPO_PUBLIC_GOOGLE_WEB_ID && process.env.EXPO_PUBLIC_GOOGLE_ANDROID_ID);
+const buildNumber = Number(process.env.APP_BUILD_NUMBER ?? 1);
+
 const config: ExpoConfig = {
   name: 'Empire Walk',
   slug: 'empire-walk',
   scheme: 'empirewalk',
-  version: '0.1.0',
+  version: process.env.APP_VERSION ?? '1.0.0',
   orientation: 'portrait',
+  icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   backgroundColor: '#000000',
   ios: {
     bundleIdentifier: 'app.empirewalk',
+    buildNumber: String(buildNumber),
     supportsTablet: false,
     infoPlist: {
       NSLocationWhenInUseUsageDescription:
@@ -34,7 +42,13 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'app.empirewalk',
-    adaptiveIcon: { backgroundColor: '#07060A' },
+    versionCode: buildNumber,
+    adaptiveIcon: { foregroundImage: './assets/adaptive-icon.png', backgroundColor: '#000000', monochromeImage: './assets/adaptive-icon.png' },
+    // Not used by the app; some come in through libraries or the development template.
+    blockedPermissions: [
+      'android.permission.RECORD_AUDIO', 'android.permission.READ_MEDIA_AUDIO', 'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE',
+    ],
     permissions: [
       'ACCESS_FINE_LOCATION',
       'ACCESS_COARSE_LOCATION',
@@ -59,12 +73,24 @@ const config: ExpoConfig = {
         isAndroidForegroundServiceEnabled: true,
       },
     ],
-    ['expo-notifications', { color: '#000000' }],
+    ['expo-notifications', { color: '#000000', icon: './assets/notification-icon.png' }],
+    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 180, resizeMode: 'contain', backgroundColor: '#000000',
+      dark: { image: './assets/splash-icon.png', backgroundColor: '#000000' } }],
     ['expo-image-picker', { photosPermission: 'Choose a profile picture or group logo.' }],
-    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+    ['expo-build-properties', {
+      android: {
+        minSdkVersion: 26,
+        // Phones only need ARM builds; skipping x86 halves build time and APK size.
+        buildArchs: ['arm64-v8a', 'armeabi-v7a'],
+        // Only allow plain http to a local dev server; production talks to the API over https.
+        usesCleartextTraffic: apiUrl.startsWith('http://'),
+      },
+    }],
     'expo-health-connect',
     ['react-native-health', { isClinicalDataEnabled: false }],
+    // The secret download token is read from RNMAPBOX_MAPS_DOWNLOAD_TOKEN at build time and never shipped in the app.
     '@rnmapbox/maps',
+    './plugins/withReleaseSigning',
     [
       'react-native-google-mobile-ads',
       {
@@ -76,7 +102,9 @@ const config: ExpoConfig = {
   ],
   experiments: { typedRoutes: true },
   extra: {
-    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000',
+    apiUrl,
+    phoneLogin: process.env.EXPO_PUBLIC_PHONE_LOGIN === 'true',
+    googleLogin: googleIds,
     mapboxToken: process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? '',
   },
 };

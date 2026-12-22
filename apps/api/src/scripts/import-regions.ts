@@ -46,6 +46,10 @@ async function importBundled() {
 }
 
 async function main() {
+  if (process.argv.includes('--if-empty')) {
+    const n = await q<{ n: number }>(`SELECT count(*)::int AS n FROM regions WHERE level = 'district'`);
+    if (n[0].n > 0) { console.log(`regions already imported (${n[0].n} districts)`); await pool.end(); return; }
+  }
   if (process.argv.includes('--bundled')) {
     await importBundled();
     return finish();
